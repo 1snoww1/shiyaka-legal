@@ -120,13 +120,28 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Home page */
 .hero { padding: 40px 0 8px; }
 .app-icon { display: block; width: 76px; height: 76px; border-radius: 22%; margin: 0 0 28px; box-shadow: 0 14px 34px -14px rgba(27, 42, 107, .45); }
-.hero h1 { font-size: clamp(46px, 11vw, 92px); line-height: 1; letter-spacing: -.045em; margin: 0 0 22px; }
+.hero h1 { font-size: clamp(38px, 8.4vw, 76px); line-height: 1.04; letter-spacing: -.04em; margin: 0 0 22px; }
+.hero h1 span { display: block; }
 .hero .lead { font-size: clamp(20px, 3.6vw, 27px); line-height: 1.35; font-weight: 450; max-width: 26ch; margin: 0; color: var(--ink); }
 .hero-rule { width: 56px; height: 5px; border-radius: 3px; background: var(--accent); margin: 30px 0 0; }
 .hero .store-only { margin: 28px 0 0; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 28px 0 0; }
 .cta .meta { margin: 0; }
 .qr { display: none; }
+/* Beta steps and the not-on-an-iPhone note (items a31, a30, 10 December 2026). */
+.get-steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 28px 0 0; padding: 0; max-width: 560px; }
+.get-steps li { margin: 0; padding: 0; max-width: none; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.get-steps li::before { display: none; }
+.get-steps .num { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; margin-bottom: 4px; }
+.get-steps strong { font-size: 16.5px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+.get-steps li > span:last-child { color: var(--muted); font-size: 14.5px; line-height: 1.4; }
+.send-link { margin: 28px 0 0; max-width: 460px; }
+.send-link p { margin: 0 0 14px; font-size: 19px; line-height: 1.4; }
+.send-link .buttons { margin: 0 0 10px; }
+.send-link .meta { margin: 0; min-height: 1.6em; }
+button.button { border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+button.button.secondary { box-shadow: inset 0 0 0 1.5px var(--ink); }
+html.not-iphone .iphone-only { display: none !important; }
 .shots { margin-top: 44px; }
 .shot-strip { display: flex; gap: 14px; margin: 0 -20px; padding: 6px 20px 22px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 .shot-strip li { flex: 0 0 min(260px, 64vw); margin: 0; padding: 0; max-width: none; scroll-snap-align: start; }
@@ -185,6 +200,17 @@ pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .link-card h1 { margin-top: 0; }
 .link-card .app-icon { width: 56px; height: 56px; margin-bottom: 18px; }
 .about-line { margin-top: 22px; color: var(--muted); }
+/* The email link page (confirm.html) carries both languages and picks one; the switch link flips it. */
+.link-card [data-l="ar"] { display: none; }
+.link-card.ar [data-l="en"] { display: none; }
+.link-card.ar [data-l="ar"] { display: revert; }
+.link-card.ar { font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, system-ui, sans-serif; line-height: 1.85; }
+.link-card.ar h1 { letter-spacing: 0; line-height: 1.3; }
+.help { margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15.5px; line-height: 1.6; }
+.help-h { margin: 0 0 6px; color: var(--ink); font-weight: 650; }
+.help ul { margin: 0; padding: 0; list-style: none; }
+.help li { margin: 0 0 8px; padding: 0; max-width: none; }
+.help li::before { display: none; }
 
 /* Gentle motion, only for people who have not asked for less */
 @media (prefers-reduced-motion: no-preference) {
@@ -232,6 +258,9 @@ body:not(.prelaunch) .testflight-only { display: none !important; }
   .hero { padding-top: 24px; }
   .app-icon { width: 64px; height: 64px; margin-bottom: 22px; }
   .card, .get-app, .note, .link-card { padding: 16px 18px; }
+  .get-steps { gap: 10px; }
+  .get-steps strong { font-size: 15.5px; }
+  .get-steps li > span:last-child { font-size: 13.5px; }
   .features { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 30px; }
   .features li { padding: 16px 16px 18px; gap: 20px; }
   .features strong { font-size: 16.5px; }
@@ -240,7 +269,7 @@ body:not(.prelaunch) .testflight-only { display: none !important; }
 }
 
 @media print {
-  .site-header, .site-footer, .skip, .toc, .contact-bar, .shots, .cta, .qr, .faq-search, .filter { display: none !important; }
+  .site-header, .site-footer, .skip, .toc, .contact-bar, .shots, .cta, .qr, .send-link, .get-steps, .faq-search, .filter { display: none !important; }
   body { font: 11pt/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; color: #000; }
   main { max-width: none; padding: 0; }
   h1, h2, h3, .eyebrow, th { color: #000; letter-spacing: 0; }

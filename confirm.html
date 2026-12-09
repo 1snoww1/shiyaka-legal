@@ -27,8 +27,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <script>document.documentElement.className+=" js"</script>
-<link rel="stylesheet" href="style.css?v=248448ab">
-<script src="site.js?v=7aee2462" defer></script>
+<link rel="stylesheet" href="style.css?v=0faac19f">
+<script src="site.js?v=04248d84" defer></script>
 <!-- /site:head -->
 </head>
 <body class="prelaunch">
@@ -40,13 +40,31 @@
 </div></header>
 <!-- /site:header -->
 <main id="content">
-<div class="link-card">
+<div class="link-card" id="card">
 <img class="app-icon" src="logo.png" width="56" height="56" alt="">
-<h1 id="title">One moment…</h1>
-<p id="lead">Checking your link.</p>
-<p><a id="open" class="button" href="#" hidden>Open Shyaka</a></p>
-<p id="missing" hidden>If Shyaka didn’t open, you may not have it yet. <span class="testflight-only">It is on TestFlight for now and coming to the App Store. Install it, then come back to this page and tap the button above.</span><span class="store-only">Get it from the <a href="https://apps.apple.com/app/id6819894024">App Store</a>, then come back to this page and tap the button above.</span></p>
-<p class="about-line">Shyaka is a wardrobe and outfit-planning app for your iPhone. <a href="index.html">About Shyaka</a></p>
+<h1 id="title">Open Shyaka</h1>
+<p id="lead">Open Shyaka on your iPhone to carry on.</p>
+<p><a id="open" class="button" href="shiyaka://">Open Shyaka</a></p>
+<div id="missing" class="help">
+<div data-l="en">
+<p class="help-h">Shyaka didn’t open?</p>
+<ul>
+<li>If this page is inside Gmail or another app, tap the menu (the three dots or the share icon), choose <strong>Open in Safari</strong>, then tap the button above.</li>
+<li><span class="testflight-only">You may not have Shyaka yet. It is on TestFlight for now and coming to the App Store. Install it, then come back to this page and tap the button above.</span><span class="store-only">You may not have Shyaka yet. Get it from the <a href="https://apps.apple.com/app/id6819894024">App Store</a>, then come back to this page and tap the button above.</span></li>
+<li>On a laptop or another phone: your email is already confirmed. Open Shyaka on your iPhone and sign in.</li>
+</ul>
+</div>
+<div data-l="ar" lang="ar" dir="rtl">
+<p class="help-h">شياكة ما فتحتش؟</p>
+<ul>
+<li>لو الصفحة دي مفتوحة جوه Gmail أو تطبيق تاني، اضغط على القايمة (التلات نقط أو علامة المشاركة)، واختار <strong>فتح في Safari</strong>، وبعدين اضغط الزرار فوق.</li>
+<li><span class="testflight-only">يمكن لسه معاكش شياكة. هي على TestFlight دلوقتي وجاية على App Store. نزّلها، وارجع للصفحة دي واضغط الزرار فوق.</span><span class="store-only">يمكن لسه معاكش شياكة. نزّلها من <a href="https://apps.apple.com/app/id6819894024">App Store</a>، وارجع للصفحة دي واضغط الزرار فوق.</span></li>
+<li>لو فاتح من لابتوب أو موبايل تاني: الإيميل بتاعك اتأكد خلاص. افتح شياكة على الآيفون وسجّل دخول.</li>
+</ul>
+</div>
+</div>
+<p class="about-line"><span data-l="en">Shyaka is a wardrobe and outfit-planning app for your iPhone. <a href="index.html">About Shyaka</a></span><span data-l="ar" lang="ar" dir="rtl">شياكة تطبيق للدولاب وتنسيق اللوكات على الآيفون. <a href="index-ar.html">عن شياكة</a></span> <a id="lang-switch" href="#" hidden>العربية</a></p>
+<noscript><p class="about-line">Open this page on your iPhone, then tap the button. Without scripts the button cannot carry your confirmation to the app: open Shyaka and sign in.</p></noscript>
 </div>
 </main>
 <!-- site:footer -->
@@ -58,8 +76,9 @@
 <!-- /site:footer -->
 <script>
 (function () {
-  // The page behind the link in Shyaka's confirmation and password emails (Night 3 #74). It says what happened in plain words and
-  // hands the one-time code straight to the app (shiyaka://auth/callback); it keeps and sends nothing anywhere else.
+  // The page behind the link in Shyaka's confirmation and password emails. It reads the one-time code from this page's own address,
+  // puts it in the button that opens the app (shiyaka://auth/callback), and does nothing else with it: no network request, no
+  // storage, no console output, no cookies, and the page loads nothing from outside (it is also sent with no referrer).
   var q = new URLSearchParams(location.search);
   var h = new URLSearchParams(location.hash.replace(/^#/, ""));
   function get(k) { return q.get(k) || h.get(k) || ""; }
@@ -67,29 +86,56 @@
   var failed = get("error") || get("error_code") || get("error_description");
   var recovery = get("flow") === "recovery" || get("type") === "recovery";
   var code = get("code"), hash = get("token_hash"), type = get("type");
-  var title = document.getElementById("title"), lead = document.getElementById("lead"), open = document.getElementById("open");
-  var phone = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  function show(t, l, target) {
-    title.textContent = t;
-    lead.textContent = l;
-    if (target) { open.href = target; open.hidden = false; }
+  var ua = navigator.userAgent || "";
+  var phone = /iPhone|iPad|iPod/.test(ua);
+  // Gmail, Facebook, Instagram and similar apps show pages in their own window, which usually refuses to open another app.
+  var inApp = phone && (!/Safari\//.test(ua) || /GSA\/|FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|musical_ly/.test(ua));
+  var card = document.getElementById("card"), title = document.getElementById("title"), lead = document.getElementById("lead");
+  var open = document.getElementById("open"), missing = document.getElementById("missing"), sw = document.getElementById("lang-switch");
+  var T = {
+    en: {
+      expiredT: "That link has expired", expiredL: "Links work once, and only for a little while. Open Shyaka, go to the sign-in screen and ask for a new email.",
+      plainT: "Open Shyaka", plainL: "Open Shyaka on your iPhone to carry on.", openB: "Open Shyaka",
+      recT: "Choose your new password", recPhone: "Open Shyaka to choose a new password.", recOther: "Open this page on the iPhone that has Shyaka, then tap the button.",
+      okT: "Confirmed. Open Shyaka", okPhone: "Your email is confirmed. Open Shyaka to start your closet.", okOther: "Your email is confirmed. Open Shyaka on your iPhone to start your closet.",
+      finT: "Open Shyaka to finish", finL: "Open Shyaka on your iPhone to finish confirming your email.", other: "العربية"
+    },
+    ar: {
+      expiredT: "اللينك ده خلص", expiredL: "اللينك بيشتغل مرة واحدة وفترة قصيرة. افتح شياكة، وروح لشاشة تسجيل الدخول واطلب إيميل جديد.",
+      plainT: "افتح شياكة", plainL: "افتح شياكة على الآيفون عشان تكمّل.", openB: "افتح شياكة",
+      recT: "اختار كلمة السر الجديدة", recPhone: "افتح شياكة عشان تختار كلمة سر جديدة.", recOther: "افتح الصفحة دي على الآيفون اللي عليه شياكة، وبعدين اضغط الزرار.",
+      okT: "اتأكد. افتح شياكة", okPhone: "الإيميل بتاعك اتأكد. افتح شياكة وابدأ دولابك.", okOther: "الإيميل بتاعك اتأكد. افتح شياكة على الآيفون وابدأ دولابك.",
+      finT: "افتح شياكة عشان تخلّص", finL: "افتح شياكة على الآيفون عشان تخلّص تأكيد الإيميل.", other: "English"
+    }
+  };
+  var lang = /^ar/i.test(navigator.language || "") ? "ar" : "en";
+  var state = "plain", target = "shiyaka://";
+  if (failed) state = "expired";
+  else if (code && safe.test(code)) { state = recovery ? "rec" : "ok"; target = "shiyaka://auth/callback?code=" + encodeURIComponent(code) + (recovery ? "&flow=recovery" : ""); }
+  else if (hash && safe.test(hash)) { state = recovery ? "rec" : "fin"; target = "shiyaka://auth/callback?token_hash=" + encodeURIComponent(hash) + "&type=" + encodeURIComponent(safe.test(type) ? type : "signup") + (recovery ? "&flow=recovery" : ""); }
+  function paint() {
+    var t = T[lang], tt, ll;
+    if (state === "expired") { tt = t.expiredT; ll = t.expiredL; }
+    else if (state === "rec") { tt = t.recT; ll = phone ? t.recPhone : t.recOther; }
+    else if (state === "ok") { tt = t.okT; ll = phone ? t.okPhone : t.okOther; }
+    else if (state === "fin") { tt = t.finT; ll = t.finL; }
+    else { tt = t.plainT; ll = t.plainL; }
+    title.textContent = tt; lead.textContent = ll; open.textContent = t.openB; sw.textContent = t.other;
+    card.className = "link-card" + (lang === "ar" ? " ar" : "");
+    card.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    card.setAttribute("lang", lang === "ar" ? "ar" : "en-GB");
+    document.title = lang === "ar" ? "افتح شياكة" : "Open Shyaka";
   }
-  if (failed) {
-    // A used or old link: the kind sentence, and the way to ask for a new one.
-    show("That link has expired", "Links work once, and only for a little while. Open Shyaka, go to the sign-in screen and ask for a new email.", "shiyaka://");
-    document.getElementById("missing").hidden = false;
-    return;
-  }
-  var target = "shiyaka://";
-  if (code && safe.test(code)) target = "shiyaka://auth/callback?code=" + encodeURIComponent(code) + (recovery ? "&flow=recovery" : "");
-  else if (hash && safe.test(hash)) target = "shiyaka://auth/callback?token_hash=" + encodeURIComponent(hash) + "&type=" + encodeURIComponent(safe.test(type) ? type : "signup") + (recovery ? "&flow=recovery" : "");
   // Opened without a link's code, nothing was confirmed, so the page does not say it was.
-  if (target === "shiyaka://") show("Open Shyaka", "Open Shyaka on your iPhone to carry on.", target);
-  else if (recovery) show("Choose your new password", phone ? "Open Shyaka to choose a new password." : "Open this page on the iPhone that has Shyaka, then tap the button.", target);
-  else show("Confirmed. Open Shyaka", phone ? "Your email is confirmed. Open Shyaka to start your closet." : "Your email is confirmed. Open Shyaka on your iPhone to start your closet.", target);
-  // On a phone with Shyaka this opens the app straight away; otherwise the button and the note below stay visible.
-  if (phone) setTimeout(function () { window.location.href = target; }, 300);
-  setTimeout(function () { document.getElementById("missing").hidden = false; }, 2000);
+  open.href = target;
+  sw.hidden = false;
+  sw.addEventListener("click", function (e) { e.preventDefault(); lang = lang === "ar" ? "en" : "ar"; paint(); });
+  paint();
+  // In Safari on an iPhone the app opens by itself; in Gmail's window or elsewhere the button and the help below stay in front.
+  if (phone && !inApp && state !== "expired") setTimeout(function () { window.location.href = target; }, 300);
+  missing.hidden = !(inApp || !phone);
+  if (!missing.hidden) return;
+  setTimeout(function () { missing.hidden = false; }, 2000);
 })();
 </script>
 </body>

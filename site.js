@@ -25,6 +25,37 @@
     }
   }
 
+  // Home pages, beta wording only (item a30): visitors on Android get "Shyaka is for iPhone" with Copy link and Share instead of the
+  // TestFlight button. A plain check for Android; everyone else (iPhone, desktop with the QR code) sees the page as it is. The link is
+  // this page's own address (no query, no fragment). Nothing is sent anywhere. Without scripts the normal button shows.
+  var send = d.getElementById("send-link");
+  if (send && /Android/i.test(navigator.userAgent || "")) {
+    d.documentElement.classList.add("not-iphone");
+    send.hidden = false;
+    var link = location.origin + location.pathname, status = send.querySelector("[data-link-status]");
+    var say = function (key) { if (status) status.textContent = send.getAttribute(key) || ""; };
+    send.querySelector("[data-copy-link]").addEventListener("click", function () {
+      var fallback = function () {
+        var t = d.createElement("textarea");
+        t.value = link; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+        d.body.appendChild(t); t.select();
+        var ok = false;
+        try { ok = d.execCommand("copy"); } catch (e) { ok = false; }
+        d.body.removeChild(t);
+        say(ok ? "data-copied" : "data-failed");
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function () { say("data-copied"); }, fallback);
+      else fallback();
+    });
+    if (navigator.share) {
+      var share = send.querySelector("[data-share-link]");
+      share.hidden = false;
+      share.addEventListener("click", function () {
+        navigator.share({ title: d.title, url: link }).catch(function () {});
+      });
+    }
+  }
+
   var toc = d.querySelector("details.toc");
   if (toc && window.matchMedia("(max-width: 720px)").matches) toc.open = false;
 

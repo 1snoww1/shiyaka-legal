@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- site:head -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shyaka: made for rewearing</title>
+<title>Shyaka: photograph your closet, get a look a day</title>
 <meta name="description" content="A wardrobe and outfit-planning app for your iPhone. Keep your closet, build looks, plan what to wear, and find pieces from local shops that finish the look.">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://shyaka.art/">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Shyaka">
 <meta property="og:locale" content="en_GB">
-<meta property="og:title" content="Shyaka: made for rewearing">
+<meta property="og:title" content="Shyaka: photograph your closet, get a look a day">
 <meta property="og:description" content="A wardrobe and outfit-planning app for your iPhone. Keep your closet, build looks, plan what to wear, and find pieces from local shops that finish the look.">
 <meta property="og:url" content="https://shyaka.art/">
 <meta property="og:image" content="https://shyaka.art/og-image.png">
@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Shyaka. Made for rewearing.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Shyaka: made for rewearing">
+<meta name="twitter:title" content="Shyaka: photograph your closet, get a look a day">
 <meta name="twitter:description" content="A wardrobe and outfit-planning app for your iPhone. Keep your closet, build looks, plan what to wear, and find pieces from local shops that finish the look.">
 <meta name="twitter:image" content="https://shyaka.art/og-image.png">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -30,8 +30,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <script>document.documentElement.className+=" js"</script>
-<link rel="stylesheet" href="style.css?v=248448ab">
-<script src="site.js?v=7aee2462" defer></script>
+<link rel="stylesheet" href="style.css?v=0faac19f">
+<script src="site.js?v=04248d84" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Shyaka","url":"https://shyaka.art/","logo":"https://shyaka.art/logo.png","email":"support@shyaka.art"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Shyaka","url":"https://shyaka.art/","inLanguage":"en-GB"}</script>
 <!-- /site:head -->
@@ -47,7 +47,7 @@
 <main id="content" class="home">
 <section class="hero">
 <img class="app-icon" src="logo.png" width="76" height="76" alt="">
-<h1>Made for rewearing.</h1>
+<h1><span>Photograph your closet.</span> <span>Get a look a day.</span></h1>
 <p class="lead">A wardrobe and outfit-planning app for your iPhone.</p>
 <div class="hero-rule"></div>
 <!-- App Store badge (release-day switch, docs/RELEASE_DAY.md). Hidden while <body class="prelaunch">; on release day
@@ -55,8 +55,20 @@
      The badge file app-store-badge.svg (Apple's black "Download on the App Store" badge, English) is already next to this
      file, and the link already points at the real App Store id. While the class is there, the beta button shows instead. -->
 <p class="store-only"><a class="badge" href="https://apps.apple.com/app/id6819894024"><img src="app-store-badge.svg" width="162" height="54" alt="Download on the App Store"></a></p>
-<p class="cta testflight-only"><a class="button" href="https://testflight.apple.com/join/8vx1mxqZ">Join the beta on TestFlight</a><span class="meta">Opens TestFlight on your iPhone.</span></p>
-<div class="qr testflight-only"><img src="img/qr-beta.svg" width="112" height="112" alt="QR code that opens the beta on TestFlight"><p>Scan with your iPhone's camera to get Shyaka.</p></div>
+<p class="cta testflight-only iphone-only"><a class="button" href="https://testflight.apple.com/join/8vx1mxqZ">Join the beta on TestFlight</a><span class="meta">Opens TestFlight on your iPhone.</span></p>
+<!-- Not on an iPhone (Android): site.js shows this block instead of the TestFlight button. Hidden without scripts, so the normal button shows. -->
+<div class="send-link testflight-only" id="send-link" hidden data-copied="Link copied" data-failed="Copy the address from your browser">
+<p><strong>Shyaka is for iPhone.</strong> Send the link to your iPhone.</p>
+<p class="buttons"><button class="button" type="button" data-copy-link>Copy link</button><button class="button secondary" type="button" data-share-link hidden>Share</button></p>
+<p class="meta" role="status" aria-live="polite" data-link-status></p>
+</div>
+<!-- Beta steps (item a31). Part of the beta wording: class testflight-only, so the release-day switch removes it with the beta button. -->
+<ol class="get-steps testflight-only iphone-only" aria-label="How to get the beta">
+<li><span class="num">1</span><strong>Get TestFlight</strong><span>Free, from the App Store.</span></li>
+<li><span class="num">2</span><strong>Accept</strong><span>Open the beta link and tap Accept.</span></li>
+<li><span class="num">3</span><strong>Install</strong><span>Tap Install, then Open.</span></li>
+</ol>
+<div class="qr testflight-only iphone-only"><img src="img/qr-beta.svg" width="112" height="112" alt="QR code that opens the beta on TestFlight"><p>Scan with your iPhone's camera to get Shyaka.</p></div>
 <div class="qr store-only"><img src="img/qr-store.svg" width="112" height="112" alt="QR code that opens Shyaka in the App Store"><p>Scan with your iPhone's camera to get Shyaka.</p></div>
 </section>
 <section class="shots" aria-label="Screenshots of the app">

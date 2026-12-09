@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- site:head -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>شياكة: دولابك وإطلالاتك والمحلات</title>
+<title>شياكة: صوّر دولابك وخد لوك كل يوم</title>
 <meta name="description" content="تصوير الهدوم، تنسيق اللوكات، تخطيط الأسبوع، وقطع من محلات مصرية أو ثريفت من ناس تانية. ودولابك خاص.">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://shyaka.art/index-ar.html">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="شياكة">
 <meta property="og:locale" content="ar_EG">
-<meta property="og:title" content="شياكة: دولابك وإطلالاتك والمحلات">
+<meta property="og:title" content="شياكة: صوّر دولابك وخد لوك كل يوم">
 <meta property="og:description" content="تصوير الهدوم، تنسيق اللوكات، تخطيط الأسبوع، وقطع من محلات مصرية أو ثريفت من ناس تانية. ودولابك خاص.">
 <meta property="og:url" content="https://shyaka.art/index-ar.html">
 <meta property="og:image" content="https://shyaka.art/og-image-ar.png">
@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="شياكة. دولابك وإطلالاتك والمحلات.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="شياكة: دولابك وإطلالاتك والمحلات">
+<meta name="twitter:title" content="شياكة: صوّر دولابك وخد لوك كل يوم">
 <meta name="twitter:description" content="تصوير الهدوم، تنسيق اللوكات، تخطيط الأسبوع، وقطع من محلات مصرية أو ثريفت من ناس تانية. ودولابك خاص.">
 <meta name="twitter:image" content="https://shyaka.art/og-image-ar.png">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -30,8 +30,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <script>document.documentElement.className+=" js"</script>
-<link rel="stylesheet" href="style.css?v=248448ab">
-<script src="site.js?v=7aee2462" defer></script>
+<link rel="stylesheet" href="style.css?v=0faac19f">
+<script src="site.js?v=04248d84" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Shyaka","url":"https://shyaka.art/","logo":"https://shyaka.art/logo.png","email":"support@shyaka.art"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Shyaka","url":"https://shyaka.art/","inLanguage":"ar-EG"}</script>
 <!-- /site:head -->
@@ -47,13 +47,25 @@
 <main id="content" class="home">
 <section class="hero">
 <img class="app-icon" src="logo.png" width="76" height="76" alt="">
-<h1>دولابك وإطلالاتك والمحلات</h1>
+<h1><span>صوّر دولابك.</span> <span>وخد لوك كل يوم.</span></h1>
 <p class="lead">شياكة بيساعد على الاستفادة أكتر من الهدوم اللي في الدولاب، وشرا الناقص بذكاء.</p>
 <div class="hero-rule"></div>
 <!-- Same release-day switch as index.html: remove class="prelaunch" from <body> on release day, then run node scripts/site-build.mjs. -->
 <p class="store-only"><a class="badge" href="https://apps.apple.com/app/id6819894024"><img src="app-store-badge.svg" width="162" height="54" alt="Download on the App Store"></a></p>
-<p class="cta testflight-only"><a class="button" href="https://testflight.apple.com/join/8vx1mxqZ">النسخة التجريبية على TestFlight</a><span class="meta">هيفتح TestFlight على الآيفون.</span></p>
-<div class="qr testflight-only"><img src="img/qr-beta.svg" width="112" height="112" alt="كود QR بيفتح النسخة التجريبية على TestFlight"><p>لتنزيل شياكة: مسح الكود بكاميرا الآيفون.</p></div>
+<p class="cta testflight-only iphone-only"><a class="button" href="https://testflight.apple.com/join/8vx1mxqZ">النسخة التجريبية على TestFlight</a><span class="meta">هيفتح TestFlight على الآيفون.</span></p>
+<!-- Not on an iPhone (Android): site.js shows this block instead of the TestFlight button. Hidden without scripts, so the normal button shows. -->
+<div class="send-link testflight-only" id="send-link" hidden data-copied="اللينك اتنسخ" data-failed="انسخ العنوان من المتصفح">
+<p><strong>شياكة للآيفون.</strong> ابعت اللينك لآيفونك.</p>
+<p class="buttons"><button class="button" type="button" data-copy-link>نسخ اللينك</button><button class="button secondary" type="button" data-share-link hidden>مشاركة</button></p>
+<p class="meta" role="status" aria-live="polite" data-link-status></p>
+</div>
+<!-- Beta steps (item a31). Part of the beta wording: class testflight-only, so the release-day switch removes it with the beta button. -->
+<ol class="get-steps testflight-only iphone-only" aria-label="إزاي تجيب النسخة التجريبية">
+<li><span class="num">1</span><strong>حمّل TestFlight</strong><span>مجاني من App Store.</span></li>
+<li><span class="num">2</span><strong>اقبل الدعوة</strong><span>افتح لينك النسخة التجريبية واضغط قبول.</span></li>
+<li><span class="num">3</span><strong>ثبّت</strong><span>اضغط تثبيت، وبعدين افتح.</span></li>
+</ol>
+<div class="qr testflight-only iphone-only"><img src="img/qr-beta.svg" width="112" height="112" alt="كود QR بيفتح النسخة التجريبية على TestFlight"><p>لتنزيل شياكة: مسح الكود بكاميرا الآيفون.</p></div>
 <div class="qr store-only"><img src="img/qr-store.svg" width="112" height="112" alt="كود QR بيفتح شياكة على App Store"><p>لتنزيل شياكة: مسح الكود بكاميرا الآيفون.</p></div>
 </section>
 <section class="shots" aria-label="صور من التطبيق">
