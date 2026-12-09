@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<!-- site:head -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Open Shyaka</title>
+<meta name="description" content="A wardrobe and outfit-planning app for your iPhone. Keep your closet, build looks, plan what to wear, and find pieces from local shops that finish the look.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shyaka">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Open Shyaka">
+<meta property="og:description" content="A wardrobe and outfit-planning app for your iPhone. Keep your closet, build looks, plan what to wear, and find pieces from local shops that finish the look.">
+<meta property="og:image" content="https://shyaka.art/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shyaka. Made for rewearing.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Open Shyaka">
+<meta name="twitter:description" content="A wardrobe and outfit-planning app for your iPhone. Keep your closet, build looks, plan what to wear, and find pieces from local shops that finish the look.">
+<meta name="twitter:image" content="https://shyaka.art/og-image.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<script>document.documentElement.className+=" js"</script>
+<link rel="stylesheet" href="style.css?v=248448ab">
+<script src="site.js?v=7aee2462" defer></script>
+<!-- /site:head -->
+</head>
+<body class="prelaunch">
+<!-- site:header -->
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header"><div class="bar">
+<a class="brand" href="https://shyaka.art/"><img src="wordmark.svg" width="150" height="33" alt="Shyaka"></a>
+<nav class="site-nav" aria-label="Main"><a href="shops.html">For shops</a><a href="support.html">Support</a><a class="lang" href="index-ar.html" hreflang="ar" lang="ar">العربية</a></nav>
+</div></header>
+<!-- /site:header -->
+<main id="content">
+<div class="link-card">
+<img class="app-icon" src="logo.png" width="56" height="56" alt="">
+<h1 id="title">One moment…</h1>
+<p id="lead">Checking your link.</p>
+<p><a id="open" class="button" href="#" hidden>Open Shyaka</a></p>
+<p id="missing" hidden>If Shyaka didn’t open, you may not have it yet. <span class="testflight-only">It is on TestFlight for now and coming to the App Store. Install it, then come back to this page and tap the button above.</span><span class="store-only">Get it from the <a href="https://apps.apple.com/app/id6819894024">App Store</a>, then come back to this page and tap the button above.</span></p>
+<p class="about-line">Shyaka is a wardrobe and outfit-planning app for your iPhone. <a href="index.html">About Shyaka</a></p>
+</div>
+</main>
+<!-- site:footer -->
+<footer class="site-footer"><div class="foot">
+<nav class="foot-col" aria-label="Shyaka"><p class="foot-h">Shyaka</p><a href="index.html">Home</a><a href="shops.html">For shops</a><a href="support.html">Support</a></nav>
+<nav class="foot-col" aria-label="Legal"><p class="foot-h">Legal</p><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a><a href="credits.html">Credits</a></nav>
+<p class="foot-end"><a class="lang" href="index-ar.html" hreflang="ar" lang="ar">العربية</a><a class="top" href="#content">Back to top</a></p>
+</div></footer>
+<!-- /site:footer -->
+<script>
+(function () {
+  // The page behind the link in Shyaka's confirmation and password emails (Night 3 #74). It says what happened in plain words and
+  // hands the one-time code straight to the app (shiyaka://auth/callback); it keeps and sends nothing anywhere else.
+  var q = new URLSearchParams(location.search);
+  var h = new URLSearchParams(location.hash.replace(/^#/, ""));
+  function get(k) { return q.get(k) || h.get(k) || ""; }
+  var safe = /^[A-Za-z0-9._~-]{1,512}$/;
+  var failed = get("error") || get("error_code") || get("error_description");
+  var recovery = get("flow") === "recovery" || get("type") === "recovery";
+  var code = get("code"), hash = get("token_hash"), type = get("type");
+  var title = document.getElementById("title"), lead = document.getElementById("lead"), open = document.getElementById("open");
+  var phone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  function show(t, l, target) {
+    title.textContent = t;
+    lead.textContent = l;
+    if (target) { open.href = target; open.hidden = false; }
+  }
+  if (failed) {
+    // A used or old link: the kind sentence, and the way to ask for a new one.
+    show("That link has expired", "Links work once, and only for a little while. Open Shyaka, go to the sign-in screen and ask for a new email.", "shiyaka://");
+    document.getElementById("missing").hidden = false;
+    return;
+  }
+  var target = "shiyaka://";
+  if (code && safe.test(code)) target = "shiyaka://auth/callback?code=" + encodeURIComponent(code) + (recovery ? "&flow=recovery" : "");
+  else if (hash && safe.test(hash)) target = "shiyaka://auth/callback?token_hash=" + encodeURIComponent(hash) + "&type=" + encodeURIComponent(safe.test(type) ? type : "signup") + (recovery ? "&flow=recovery" : "");
+  // Opened without a link's code, nothing was confirmed, so the page does not say it was.
+  if (target === "shiyaka://") show("Open Shyaka", "Open Shyaka on your iPhone to carry on.", target);
+  else if (recovery) show("Choose your new password", phone ? "Open Shyaka to choose a new password." : "Open this page on the iPhone that has Shyaka, then tap the button.", target);
+  else show("Confirmed. Open Shyaka", phone ? "Your email is confirmed. Open Shyaka to start your closet." : "Your email is confirmed. Open Shyaka on your iPhone to start your closet.", target);
+  // On a phone with Shyaka this opens the app straight away; otherwise the button and the note below stay visible.
+  if (phone) setTimeout(function () { window.location.href = target; }, 300);
+  setTimeout(function () { document.getElementById("missing").hidden = false; }, 2000);
+})();
+</script>
+</body>
+</html>
