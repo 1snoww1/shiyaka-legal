@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/publish-site.mjs in the app repository; what was published and from which app commit.",
-  "from": "8ef77357",
+  "from": "32f5a8bf",
   "files": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     ".well-known/apple-app-site-association": "30b3fe33d764818397c2b0266b155d5bfcdf88c6a590502e9695b40c4efd8557",
@@ -35,7 +35,7 @@
     "logo.png": "3dfcb20030a5f05af35d56fdb0a7c67f60b0109ac5269d5c98dd5c650aa17ac7",
     "og-image-ar.png": "28268663cccce8a460ac30d86084c3476e92474526ecc7a07c87c7ac616878ec",
     "og-image.png": "a369d69a08eb0bd5ded7ccfbef6dffbb590ad28bf3dbe756cc6f641433c306e6",
-    "privacy.html": "099c28eeae7812310593d1751ee743b9ace5c83d66ebc21ebfecc9c039186461",
+    "privacy.html": "601ab720657d0d0943aa3648cd36e16c2da0243c42d27469c640fa4fb1b31f20",
     "robots.txt": "3bc75600d0a2bc3bf39e5d7dcbc9affb4149d9c8d51379660475e625db146ad5",
     "shopify.html": "9e70a6109629f39612a75a2a649db4bf0f04d41b9607ae9d67cf5798585dd227",
     "shops-ar.html": "eff59017da75eb162dd4eb2bcade04390e16a5aaff71508a78c0c45b2914f1ca",
@@ -46,7 +46,7 @@
     "style.css": "5bf21beff3f82c4836e9d8ac8008f8fc865e5acc7b718b66cd8c96de13d45232",
     "support-ar.html": "69fca2426a22e66e501b939929cbb7b52e3eebb86e8b0e7b7dc2cabaa4c4d833",
     "support.html": "0034cf396d3d04f3c33e9bd36b4d9d11314999649f85de1f78bd477af8cacb09",
-    "terms.html": "80b83d5ce1110ece16cc93d86c7457b2ade331e0b76660f8c9ca073cb6cca0a3",
+    "terms.html": "f733fec56e43b94ccf1f0c1c2abb9ed0046ff064bd27302062ed36895301febc",
     "woocommerce.html": "b348b2f7b09df2d9fb507249c531a5796513b4ec8c8ec039a81e150c0931f2dc",
     "wordmark.svg": "eafde79246c0ede199c39636dc402428a28f3c890694de13818430c02004d582"
   }
