@@ -1,11 +1,11 @@
 {
   "note": "Written by scripts/publish-site.mjs in the app repository; what was published and from which app commit.",
-  "from": "32f5a8bf",
+  "from": "fd706a0c",
   "files": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     ".well-known/apple-app-site-association": "30b3fe33d764818397c2b0266b155d5bfcdf88c6a590502e9695b40c4efd8557",
     ".well-known/security.txt": "d4ccb215a3e77ba91b6eb71ea50fd19caf37d6d4711bd6c97c54315529f5094a",
-    "404.html": "bd7902045f04f0314649f1780e7f0096579adcb2230b6332b3346b720449c1ed",
+    "404.html": "39b445d45f3aabd2922656030d5ef5fbbc7c82c1e227ab5787a6229eec483885",
     "add.html": "1fb0188dc0725946f24c1fbbcdbeb393be9e6f69898d53d3d617019c0c9f321d",
     "app-store-badge.svg": "a26fc5b38380272c92e9019a2eb8b45542a66814b3e2b203772db8904b9fb99f",
     "apple-touch-icon.png": "8d1a001aa2c811041110f1f1ebf69e98b66e1e8b00fa5634fe1895254273273b",

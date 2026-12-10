@@ -39,16 +39,21 @@
 </div></header>
 <!-- /site:header -->
 <main id="content">
-<!-- Profile links (29 October 2026): shyaka.art/@salma has no page of its own, so GitHub Pages serves this one,
-     which opens shiyaka://u/salma in the app. Only the username is read; nothing about the account is shown here. -->
+<!-- Profile and listing links. shyaka.art/@salma and shyaka.art/l/<id> have no page of their own, so GitHub Pages serves this one,
+     which tries shiyaka://u/salma (or the piece) in the app. 11 Dec 2026 (items 185, 186): the friend's name large, one "Get Shyaka"
+     button and one plain line; no beta wording. Only the username or the listing id in the address is read; nothing else is shown here. -->
 <div id="profile" class="link-card" hidden>
 <img class="app-icon" src="/logo.png" width="56" height="56" alt="">
 <!-- [html-validate-disable-next empty-heading -- the script below fills in the @name] -->
 <h1 id="handle"></h1>
-<p id="lead">Opening Shyaka on your iPhone…</p>
-<p><a id="open" class="button" href="#">Open in Shyaka</a></p>
-<p id="missing" hidden>If Shyaka didn’t open, you may not have it yet. <span class="testflight-only">It is on TestFlight for now and coming to the App Store. Install it, then come back to this page and tap the button above.</span><span class="store-only">Get it from the <a href="https://apps.apple.com/app/id6819894024">App Store</a>, then come back to this page and tap the button above.</span></p>
-<p class="about-line">Shyaka is a wardrobe and outfit-planning app for your iPhone. <a href="/index.html">About Shyaka</a></p>
+<p><a id="get" class="button" href="/index.html">Get Shyaka</a></p>
+<p>Shyaka is for iPhone</p>
+</div>
+<div id="piece" class="link-card" hidden>
+<img class="app-icon" src="/logo.png" width="56" height="56" alt="">
+<h1 id="piece-title">A piece on Shyaka</h1>
+<p><a class="button" href="/index.html">Get Shyaka</a></p>
+<p>Shyaka is for iPhone</p>
 </div>
 <div id="lost" class="link-card">
 <h1>Page not found</h1>
@@ -65,18 +70,30 @@
 <!-- /site:footer -->
 <script>
 (function () {
-  var match = /^\/@([A-Za-z0-9._]{1,30})\/?$/.exec(location.pathname);
-  if (!match) return;
-  var name = match[1].toLowerCase();
-  document.title = "@" + name + " on Shyaka";
+  var path = location.pathname;
+  var match = /^\/@([A-Za-z0-9._]{1,30})\/?$/.exec(path);
+  var piece = /^\/l\/([0-9A-Fa-f-]{8,40})\/?$/.exec(path);
+  var shop = /^\/s\/([0-9A-Fa-f-]{8,40})\/?$/.exec(path);
+  var target;
+  if (match) {
+    var name = match[1].toLowerCase();
+    document.title = "@" + name + " on Shyaka";
+    document.getElementById("profile").hidden = false;
+    document.getElementById("handle").textContent = "@" + name;
+    target = "shiyaka://u/" + name;
+  } else if (piece) {
+    document.title = "A piece on Shyaka";
+    document.getElementById("piece").hidden = false;
+    target = "shiyaka://demo/listing?id=" + piece[1];
+  } else if (shop) {
+    document.title = "A shop on Shyaka";
+    document.getElementById("piece-title").textContent = "A shop on Shyaka";
+    document.getElementById("piece").hidden = false;
+    target = "shiyaka://demo/shop?id=" + shop[1];
+  } else return;
   document.getElementById("lost").hidden = true;
-  document.getElementById("profile").hidden = false;
-  document.getElementById("handle").textContent = "Follow @" + name + " on Shyaka";
-  var target = "shiyaka://u/" + name;
-  document.getElementById("open").href = target;
-  // On a phone with Shyaka this opens the app straight away; otherwise the explanation below stays visible.
+  // On a phone with Shyaka this opens the app straight away; otherwise the page stays as it is.
   setTimeout(function () { window.location.href = target; }, 300);
-  setTimeout(function () { document.getElementById("lead").textContent = "Tap the button to open Shyaka."; document.getElementById("missing").hidden = false; }, 2000);
 })();
 </script>
 </body>
