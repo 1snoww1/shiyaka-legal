@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/publish-site.mjs in the app repository; what was published and from which app commit.",
-  "from": "fd706a0c",
+  "from": "36358cd3",
   "files": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     ".well-known/apple-app-site-association": "30b3fe33d764818397c2b0266b155d5bfcdf88c6a590502e9695b40c4efd8557",
@@ -37,17 +37,17 @@
     "og-image.png": "a369d69a08eb0bd5ded7ccfbef6dffbb590ad28bf3dbe756cc6f641433c306e6",
     "privacy.html": "601ab720657d0d0943aa3648cd36e16c2da0243c42d27469c640fa4fb1b31f20",
     "robots.txt": "3bc75600d0a2bc3bf39e5d7dcbc9affb4149d9c8d51379660475e625db146ad5",
-    "shopify.html": "9e70a6109629f39612a75a2a649db4bf0f04d41b9607ae9d67cf5798585dd227",
-    "shops-ar.html": "eff59017da75eb162dd4eb2bcade04390e16a5aaff71508a78c0c45b2914f1ca",
-    "shops.html": "8f2fd66d8295cfc3ee9caa57a8ce2fe965a5dc0c02901f4858387580e05b71bc",
+    "shopify.html": "d8de2adf2d4238a45f73a0a2af38d696be47f29962c88b0290d7df166343c489",
+    "shops-ar.html": "a55fe49c0a9d7ba72a6a09dbce1304d652836920f7b88ef19d66c7a5daa4c644",
+    "shops.html": "2d9841b69ee60dcb63824b08e8528a0250bf67d36047c8c4990af93779266ec5",
     "site.js": "9454362e1d8b00604e6494b265d3bffa8ec7644ab94cbc0a564f8f81badf3877",
     "site.webmanifest": "019bafa9743a2245c39dfc35a634d08eac51b87bea9c3057a104e631e4f8767d",
     "sitemap.xml": "402e0f00983f9c96502a446ed99e74c711987f78b16554457877844cffd9ff0e",
     "style.css": "5bf21beff3f82c4836e9d8ac8008f8fc865e5acc7b718b66cd8c96de13d45232",
     "support-ar.html": "69fca2426a22e66e501b939929cbb7b52e3eebb86e8b0e7b7dc2cabaa4c4d833",
     "support.html": "0034cf396d3d04f3c33e9bd36b4d9d11314999649f85de1f78bd477af8cacb09",
-    "terms.html": "f733fec56e43b94ccf1f0c1c2abb9ed0046ff064bd27302062ed36895301febc",
-    "woocommerce.html": "b348b2f7b09df2d9fb507249c531a5796513b4ec8c8ec039a81e150c0931f2dc",
+    "terms.html": "8385dc391a99864139c977a360bd12f6b6e9f30b5d082c8817cd80532caa1366",
+    "woocommerce.html": "ed2314d1edaabf481740a4c8ab4716d07b5611d03cb04c0dfb02fd3c95fdbd32",
     "wordmark.svg": "eafde79246c0ede199c39636dc402428a28f3c890694de13818430c02004d582"
   }
 }
