@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/publish-site.mjs in the app repository; what was published and from which app commit.",
-  "from": "f24568f1",
+  "from": "6be1a51e",
   "files": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     ".well-known/apple-app-site-association": "30b3fe33d764818397c2b0266b155d5bfcdf88c6a590502e9695b40c4efd8557",
@@ -10,8 +10,11 @@
     "app-store-badge.svg": "a26fc5b38380272c92e9019a2eb8b45542a66814b3e2b203772db8904b9fb99f",
     "apple-touch-icon.png": "8d1a001aa2c811041110f1f1ebf69e98b66e1e8b00fa5634fe1895254273273b",
     "captcha.html": "8dbd93e2ee431f0c08c3cb06506cbf0143e38d4c7c2a3ef0e063c529ae98c301",
+    "CNAME": "bd926df89ed0c672775a5d7eda341a54e84a34473daebf5bd549fc6d03e1deeb",
     "confirm.html": "1daa3a8bbe1b3415d12aac7ec4697ef5f2c11501e872958209c6782e38c421a3",
     "credits.html": "96eaf95316917075879daede127613bc4a4fabca9447380b1cebdeea927dc716",
+    "demo/index.html": "274578317df4c0ffe559eb00183782d4c97ed4ca61278a43f98d45a6f31e4d58",
+    "demo/shyaka-shopify-demo.mp4": "5c4a1801871a6d5e22924c4e1db62976b57ac0988d20fcb0efb04a67dbf9f2d5",
     "favicon.ico": "45d8012d034d0822394be10333bf5299fa60f83085b37b2ea133ef658a2e4cbb",
     "favicon.png": "b5263e491ebd46dd880c7a7f94bf48d0afec331017b95ac522207c57d8faef0d",
     "fonts/inter-latin.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
@@ -35,7 +38,7 @@
     "logo.png": "3dfcb20030a5f05af35d56fdb0a7c67f60b0109ac5269d5c98dd5c650aa17ac7",
     "og-image-ar.png": "28268663cccce8a460ac30d86084c3476e92474526ecc7a07c87c7ac616878ec",
     "og-image.png": "a369d69a08eb0bd5ded7ccfbef6dffbb590ad28bf3dbe756cc6f641433c306e6",
-    "privacy.html": "2b56e76ed63d287952d09bc83d9945ccba41569ebf411b658d83f9e811a058ef",
+    "privacy.html": "d713ac4bf70460ce9105ad7832f3bfe3810cc6b7c1e8923923a8624079eee22e",
     "robots.txt": "3bc75600d0a2bc3bf39e5d7dcbc9affb4149d9c8d51379660475e625db146ad5",
     "shopify.html": "c3ef002e6a4a44da518309ec79a0afc3713967f83f6b1698ba7e01b9958f99b5",
     "shops-ar.html": "984b88ea38593c79593a2fcc82b324d1dfc3d4fac5af76091154fb9da2a9f653",
@@ -44,9 +47,9 @@
     "site.webmanifest": "019bafa9743a2245c39dfc35a634d08eac51b87bea9c3057a104e631e4f8767d",
     "sitemap.xml": "402e0f00983f9c96502a446ed99e74c711987f78b16554457877844cffd9ff0e",
     "style.css": "5bf21beff3f82c4836e9d8ac8008f8fc865e5acc7b718b66cd8c96de13d45232",
-    "support-ar.html": "69fca2426a22e66e501b939929cbb7b52e3eebb86e8b0e7b7dc2cabaa4c4d833",
-    "support.html": "0034cf396d3d04f3c33e9bd36b4d9d11314999649f85de1f78bd477af8cacb09",
-    "terms.html": "d04e9de8aef6fe55cb0f895835bd546623b31607db6c1856274da965b9fa8d6f",
+    "support-ar.html": "903726af0c1f85abfb471ea71ef1eee495b271c99bf4b837aad81a3c64b2fbae",
+    "support.html": "8994811cb1bc21ca73cc1750e3e7699d7f0bf22346430ffb50f1e643d90e8113",
+    "terms.html": "e9a08a9bdedf9ff42df3db166e0e3f08d920a59eda582dba2eb96273a536909e",
     "woocommerce.html": "7751435a7e19d18e7a8aaf2583702c5b0c97547766ec01de52630bb09e366de8",
     "wordmark.svg": "eafde79246c0ede199c39636dc402428a28f3c890694de13818430c02004d582"
   }
