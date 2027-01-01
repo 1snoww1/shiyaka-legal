@@ -55,14 +55,16 @@
     put($('#nav'), h`${ORDER.map((r) => h`<button data-room="${r}" data-f="room${r}" class="${r === st.room ? 'on' : ''}" ${r === st.room ? h`aria-current="page"` : ''}>${rooms[r].name}</button>`)}`);
     const n = $('#nav'), o = $('.on', n); if (o && n.dataset.at !== st.room) { n.dataset.at = st.room; n.scrollLeft = o.offsetLeft - n.offsetLeft - 60; }
     const l = navigator.onLine === false ? null : peek('live'); // never "now" from before the internet went
-    put($('#tools'), h`<div class="seg" role="group" aria-label="Time">${[[1, 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days']].map(([d, t]) => h`<button data-days="${d}" data-f="d${d}" class="${d === OL.view.days ? 'on' : ''}" aria-pressed="${d === OL.view.days ? 'true' : 'false'}">${t}</button>`)}</div><label class="sw2"><input type="checkbox" id="who" ${OL.view.who === 'all' ? h`checked` : ''}><i></i>Include me and testers</label><span class="sp1"></span>${l ? h`<button class="nowp" data-room="today"><i class="puls${l.now ? '' : ' off'}"></i>${N(l.now)} now</button>` : ''}<button class="btn light lockb" data-act="lock" aria-label="Lock this computer">${ic('lock')}<span>Lock this computer</span></button>`);
+    put($('#tools'), h`${['back', 'updates', 'ads', 'reports'].includes(st.room) ? '' : h`<div class="seg" role="group" aria-label="Time">${[[1, 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days']].map(([d, t]) => h`<button data-days="${d}" data-f="d${d}" class="${d === OL.view.days ? 'on' : ''}" aria-pressed="${d === OL.view.days ? 'true' : 'false'}">${t}</button>`)}</div>`}<label class="sw2"><input type="checkbox" id="who" ${OL.view.who === 'all' ? h`checked` : ''}><i></i>Include me and testers</label><span class="sp1"></span>${l && !OL.soon() ? h`<button class="nowp" data-room="today"><i class="puls${l.now ? '' : ' off'}"></i>${N(l.now)} now</button>` : ''}<button class="btn light lockb" data-act="lock" aria-label="Lock this computer">${ic('lock')}<span>Lock this computer</span></button>`);
   }
   const bone = h`<div class="bones" aria-hidden="true"><i class="b1"></i><i class="b2"></i><div><i></i><i></i></div><div class="b3"><i></i><i></i><i></i></div></div><p class="sr" role="status">Loading</p>`;
   function banner() {
     const s = peek('state'), l = [];
     if (navigator.onLine === false) { if (shownKey) l.push('You are offline. These are the last numbers that were loaded.'); } else if (partly) l.push(h`Some parts did not load. <button class="lk" data-act="again">Try again</button>`);
     if (s && s.on === false && st.room !== 'health') l.push(h`Counting is switched off, so nothing new comes in. <button class="lk" data-room="health">Open Health</button>`);
-    if (s && s.detailSince === null && !['ads', 'reports', 'health'].includes(st.room)) l.push('Taps start to appear as people get the new update. Until then you see what we already knew.');
+    const upd = s && OL.isN(s.onNew) && s.people ? ` ${N(Math.min(s.onNew, s.people))} of ${OL.plural(s.people, 'person has', 'people have')} it so far.` : '', about = !['ads', 'reports', 'health', 'back', 'updates'].includes(st.room);
+    if (s && s.detailSince === null && about) l.push(`Taps start to appear as people get the new update. Until then you see what we already knew.${upd}`);
+    else if (s && s.detailSince && about && s.detailSince > OL.lastDays(OL.view.days)[0]) l.push(`Taps and visits are counted since ${OL.day(s.detailSince)}, from people with the new update.${upd} People, pieces and looks go back further.`);
     put($('#note'), h`${l.map((x) => h`<p class="note">${x}</p>`)}`);
   }
   function draw() {

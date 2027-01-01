@@ -39,9 +39,10 @@
     const dead = (pg.dead || []).filter((d) => d.n > 0), none = (t) => at(h`<p class="nomark">${t}</p>`);
     if (OL.since && !OL.since()) return none('Taps will show here');
     if (mode === 'down') {
-      const v = pg.seen || []; if (!v.length || !v.some(OL.isN)) return none('Nothing scrolled yet');
+      const v = (pg.seen || []).slice(); if (!v.length || !v.some(OL.isN)) return none('Nothing scrolled yet');
+      for (let i = 0; i * 10 < (fold / p.h) * 100 && i < v.length; i++) v[i] = 100; // the first screen is seen by everyone who opened the page
       let was = 101;
-      for (let i = 0; i < 10; i++) { const a = v[i + 1] ?? v[i], lab = Math.round(v[i]), show = i === 0 || was - lab >= 7; at(h`<div class="band" data-css="top:${i * 10}%;height:10%;background:rgba(20,18,23,${((1 - (a || 0) / 100) * 0.72).toFixed(3)})">${show ? h`<span><b>${OL.part(v[i], pg.views)}</b> ${i ? 'got this far' : 'saw the top'}</span>` : ''}</div>`); if (show) was = lab; }
+      for (let i = 0; i < 10; i++) { const a = v[i + 1] ?? v[i], lab = Math.round(v[i]), show = i === 0 || was - lab >= 7; at(h`<div class="band" data-css="top:${i * 10}%;height:10%;background:rgba(20,18,23,${((1 - (a || 0) / 100) * 0.72).toFixed(3)})">${show ? h`<span><u><b>${OL.part(v[i], pg.views)}</b> ${i ? 'got this far' : 'saw the top'}</u></span>` : ''}</div>`); if (show) was = lab; }
       return;
     }
     if (mode === 'dead') {
@@ -84,13 +85,13 @@
     const draw = L.edges.map((e) => ({ a: P(XY.get(e.a), 1), b: P(XY.get(e.b), 0), n: num(e), on: e.a === sel || e.b === sel }));
     if (!empty) {
       OUT.forEach(([k], i) => { if (src[i] && m.outs && m.outs[k]) draw.push({ a: P(XY.get(src[i].s), 1), b: outXY[i], n: m.outs[k], on: src[i].s === sel }); });
-      L.nodes.map((n) => ({ n, p: pg.get(n.s) })).filter((x) => x.p && x.p.leave > 0).map((x) => ({ s: x.n.s, v: Math.round((x.p.leave / 100) * x.p.views) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 3).forEach((x) => draw.push({ a: P(XY.get(x.s), 1), b: outXY[3], n: x.v, bad: true, on: x.s === sel }));
+      L.nodes.map((n) => ({ n, p: pg.get(n.s) })).filter((x) => x.p && x.p.left > 0).map((x) => ({ s: x.n.s, v: x.p.left })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 3).forEach((x) => draw.push({ a: P(XY.get(x.s), 1), b: outXY[3], n: x.v, bad: true, on: x.s === sel }));
     }
     const top = Math.max(1, ...draw.map((d) => d.n)), per = Math.max(1, Math.ceil(top / 8)), still = OL.still(), wide = tall ? 20 : 34;
     const path = (a, b) => { const r = (v) => Math.round(v * 10) / 10; return tall ? `M${r(a.x)},${r(a.y)}C${r(a.x)},${r((a.y + b.y) / 2)} ${r(b.x)},${r((a.y + b.y) / 2)} ${r(b.x)},${r(b.y)}` : `M${r(a.x)},${r(a.y)}C${r((a.x + b.x) / 2)},${r(a.y)} ${r((a.x + b.x) / 2)},${r(b.y)} ${r(b.x)},${r(b.y)}`; };
     const svg = draw.map((e, i) => { const d = path(e.a, e.b), w = empty || !e.n ? 2 : Math.max(2, (e.n / top) * wide), dur = 4.5 + (i % 4) * 0.7, k = empty || !e.n ? 0 : Math.max(1, Math.round(e.n / per)); return h`<path d="${d}" class="ed${e.bad ? ' bad' : ''}${e.on ? ' on' : ''}" stroke-width="${w.toFixed(1)}"/>${Array.from({ length: k }, (_, j) => h`<circle r="${tall ? 3 : 3.6}" class="${e.bad ? 'bad' : ''}"><animateMotion ${still ? h`dur="1s" fill="freeze" calcMode="linear" keyTimes="0;1" keyPoints="${((j + 0.5) / k).toFixed(3)};${((j + 0.5) / k).toFixed(3)}"` : h`dur="${dur}s" begin="${(-(j / k) * dur - i * 0.31).toFixed(2)}s" repeatCount="indefinite"`} path="${d}"/></circle>`)}`; });
     const nodes = L.nodes.map((n) => { const p = pg.get(n.s) || {}, q = XY.get(n.s), many = (p.people || 0) + (p.guests || 0), bad = p.leave >= 50 && p.views >= 5 && n.s !== '/';
-      return h`<button class="nd${q.big ? ' big' : ''}${n.s === sel ? ' on' : ''}" data-node="${n.s}" data-f="nd${n.s}" aria-pressed="${n.s === sel ? 'true' : 'false'}" data-css="left:${q.x}px;top:${q.y}px;--w:${q.big ? bw : nw}px;--h:${q.big ? bh : nh}px"><span class="nds">${ph(n.s, 'mini')}</span><b>${page(n.s)}</b>${empty ? '' : h`<small>${N(many)}</small>`}${bad ? h`<em>${OL.part(p.leave, p.views)} leave</em>` : ''}<span class="here" data-here="${n.s}"></span></button>`; });
+      return h`<button class="nd${q.big ? ' big' : ''}${n.s === sel ? ' on' : ''}" data-node="${n.s}" data-f="nd${n.s}" aria-pressed="${n.s === sel ? 'true' : 'false'}" data-css="left:${q.x}px;top:${q.y}px;--w:${q.big ? bw : nw}px;--h:${q.big ? bh : nh}px"><span class="nds">${ph(n.s, 'mini')}</span><b>${page(n.s)}</b>${empty ? '' : h`<small>${N(many)}</small>`}${bad ? h`<em>${p.views < OL.MANY && OL.isN(p.left) ? N(p.left) : `${Math.round(p.leave)}%`} leave here</em>` : ''}<span class="here" data-here="${n.s}"></span></button>`; });
     const outs = OUT.map(([k, t], i) => h`<div class="out ${k}${empty ? ' calm' : ''}" data-css="left:${outXY[i].x}px;top:${outXY[i].y}px">${empty ? '' : h`<b>${m.outs ? N(m.outs[k]) : OL.DASH}</b>`}${t}</div>`);
     const html = h`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${svg}</svg>${nodes}${outs}`;
     el.classList.toggle('tall', tall); el.style.height = `${H}px`; OL.put(el, html); if (opt) { opt.per = per; opt.empty = empty; } return L;

@@ -62,7 +62,7 @@
   /** New: joined in the last 7 days. Gone quiet: not once in 7 days. Slipping: clearly fewer days than the week before. Regular: 3 days or more. */
   function status(p, now = Date.now()) {
     const d = Array.isArray(p.days) ? p.days : [], a = d.slice(0, 7).reduce((x, y) => x + y, 0), b = d.slice(7).reduce((x, y) => x + y, 0), j = when(p.joined);
-    if (j != null && now - j < 7 * DAY) return 'New';
+    if (j != null && cairo(j) >= lastDays(7, now)[0]) return 'New';
     if (!b) return 'Gone quiet';
     if (a - b >= 2 && b <= 3) return 'Slipping';
     return b >= 3 ? 'Regular' : 'Now and then';
@@ -190,7 +190,7 @@
     }
     for (const p of mp) {
       const n = (p.people || 0) + (p.guests || 0);
-      if (p.s !== '/' && p.leave >= 35 && n >= 5 && (p.leave / 100) * n >= LEAST) add({ k: `leave:${p.s}`, rule: 'leave', s: p.s, big: part(p.leave, p.views), sub: p.views < MANY ? 'visits ended here' : 'of visits end here', title: `Many people leave the app from ${nm(p.s)}`, body: `${plural(n, 'person', 'people')} opened it, and stayed ${time(p.secs)} on it.`, tip: 'Give this page one clear next step, so nobody is left wondering.', people: Math.round((p.leave / 100) * n), score: (p.leave / 100) * n * 0.7, was: Math.round(p.leave), find: { type: 'leave', s: p.s } });
+      if (p.s !== '/' && p.leave >= 35 && n >= 5 && (p.leave / 100) * n >= LEAST) add({ k: `leave:${p.s}`, rule: 'leave', s: p.s, big: p.views < MANY && isN(p.left) ? N(p.left) : `${Math.round(p.leave)}%`, sub: p.views < MANY && isN(p.left) ? 'visits ended here' : 'of visits end here', title: `Many people leave the app from ${nm(p.s)}`, body: `${plural(n, 'person', 'people')} opened it, and stayed ${time(p.secs)} on it.`, tip: 'Give this page one clear next step, so nobody is left wondering.', people: Math.round((p.leave / 100) * n), score: (p.leave / 100) * n * 0.7, was: Math.round(p.leave), find: { type: 'leave', s: p.s } });
       if (p.lag >= 1500 && n >= 5) add({ k: `slow:${p.s}`, rule: 'slow', s: p.s, big: `${(p.lag / 1000).toFixed(1)} s`, sub: 'to open', title: `${nm(p.s)} opens slowly`, body: `Half the time it takes longer than this. ${plural(n, 'person', 'people')} opened it.`, tip: 'Show the page at once and let the pictures come in after.', people: n, score: n * Math.min(1.2, p.lag / 4000), was: Math.round(p.lag), find: { type: 'slow', s: p.s } });
     }
     const visits = d.today && d.today.visits;
@@ -236,5 +236,8 @@
     return out;
   }
 
-  Object.assign(OL, { does, isDoing, triesTo, cap, repeats, DASH, MANY, N, isN, plural, time, share, part, compare, compareShare, when, ago, day, weekday, cairo, lastDays, status, pretty, area, REAL, act, ACT, trouble, layout, TREE, tree, pagesOf, steps, spot, findings, measure, verdict, realRate, blocks, per100 });
+  /** The visits after `at` (ms), by how many people, and how many of those visits had trouble. */
+  const newVisits = (vs, at) => { const list = vs.filter((v) => when(v.at) > at); return { list, people: new Set(list.map((v) => v.user)).size, bad: list.filter((v) => v.trouble || v.angry).length }; };
+
+  Object.assign(OL, { newVisits, does, isDoing, triesTo, cap, repeats, DASH, MANY, N, isN, plural, time, share, part, compare, compareShare, when, ago, day, weekday, cairo, lastDays, status, pretty, area, REAL, act, ACT, trouble, layout, TREE, tree, pagesOf, steps, spot, findings, measure, verdict, realRate, blocks, per100 });
 })(typeof window === 'undefined' ? globalThis : window);
