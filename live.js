@@ -59,7 +59,7 @@
 
   // ---------------------------------------------------------------------------------------------------------------- drawing a room
   let round = 0, slowT = 0, partly = false;
-  const keyOf = () => `${st.room}|${OL.view.days}|${OL.view.who}|${(st.room === 'people' && st.person) || ''}`;
+  const keyOf = () => `${st.room}|${OL.view.days}|${OL.view.who}|${(st.room === 'people' && st.person) || ''}${(st.room === 'answer' && st.q) || ''}`;
   function top() {
     const ph = OL.phone(); document.body.classList.toggle('p2', ph); $('#bar').hidden = !ph;
     if (ph) { put($('#nav'), OL.phoneTop(st)); put($('#tools'), ''); put($('#bar'), OL.phoneBar(st)); return; }
@@ -87,7 +87,7 @@
   }
   const WORDS = { offline: ['You are offline', 'The numbers come back with the internet.'], network: ['We could not reach the server', 'It may be your internet. Nothing is lost.'], server: ['Something went wrong on our side', 'Nothing is lost. Try again in a minute.'] };
   async function render() {
-    if (!OL.getToken()) return; if (st.room === 'more' && !OL.phone()) st.room = 'today'; const r = rooms[st.room], need = [...OL.NEED, ...r.need(st)], mine = ++round, have = ([w, a]) => peek(w, a) !== undefined, main = $('#main');
+    if (!OL.getToken()) return; if ((st.room === 'more' || st.room === 'answer') && !OL.phone()) st.room = 'today'; const r = rooms[st.room], need = [...OL.NEED, ...r.need(st)], mine = ++round, have = ([w, a]) => peek(w, a) !== undefined, main = $('#main');
     clearTimeout(slowT); top();
     if (need.every(have)) { if (r.fix && r.fix(st)) return render(); draw(); }
     else if (shownKey === keyOf()) slowT = setTimeout(() => { if (mine === round) draw(); }, 350); // same room, one more detail: no blink when it is quick
@@ -104,7 +104,7 @@
   on.again = () => { partly = false; render(); };
 
   // ------------------------------------------------------------------------------------------------------------- moving around
-  const snap = () => ({ room: st.room, page: st.page, mode: st.mode, spot: st.spot, person: st.person, visit: st.visit, sel: st.sel, note: st.note });
+  const snap = () => ({ room: st.room, page: st.page, mode: st.mode, spot: st.spot, person: st.person, visit: st.visit, sel: st.sel, note: st.note, q: st.q });
   OL.go = (room, more = {}) => {
     const y = scrollY, stay = room === st.room && (room === 'pages' || room === 'replay'); history.replaceState({ ...snap(), y }, ''); st.playing = false; if (room !== 'replay') OL.player.stop();
     Object.assign(st, { room, spot: null, dead: null }, more); history.pushState(snap(), '', `#${room}`); if (!stay) scrollTo(0, 0); return render();
