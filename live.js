@@ -42,7 +42,7 @@
     if (!/^#t=/.test(location.hash)) return false; const t = location.hash.slice(3); history.replaceState(null, '', location.pathname + location.search);
     only('lock'); lockView({ title: 'Opening', how: 'One moment.' });
     try { const r = await OL.rpc('analytics_enter', { ticket: t }); if (!r || !r.token) throw new OL.Trouble('server'); enter(r.token); }
-    catch (e) { if (OL.getToken()) start(); else lock(e.kind === 'server' ? 'That link was already used. Open it from the app again.' : 'There was no internet. Open it from the app again.'); }
+    catch (e) { if (OL.getToken()) start(); else lock(e.kind === 'offline' || e.kind === 'network' ? 'There was no internet. Open it from the app again.' : 'That link is too old or was already used. Open it from the app again.'); }
     return true;
   }
   OL.onLocked = () => { OL.setToken(null); drop(); const a = $('#ask'); if (a.open) a.close(); lock('This was locked. Connect it again to go on.'); };
