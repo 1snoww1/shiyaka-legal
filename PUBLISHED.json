@@ -38,7 +38,7 @@
     "logo.png": "3dfcb20030a5f05af35d56fdb0a7c67f60b0109ac5269d5c98dd5c650aa17ac7",
     "og-image-ar.png": "28268663cccce8a460ac30d86084c3476e92474526ecc7a07c87c7ac616878ec",
     "og-image.png": "a369d69a08eb0bd5ded7ccfbef6dffbb590ad28bf3dbe756cc6f641433c306e6",
-    "privacy.html": "d713ac4bf70460ce9105ad7832f3bfe3810cc6b7c1e8923923a8624079eee22e",
+    "privacy.html": "865a753504ac09e62ae6aecbc3196ae78f1b9c0225be3b13715c7b7e9146a4a5",
     "robots.txt": "3bc75600d0a2bc3bf39e5d7dcbc9affb4149d9c8d51379660475e625db146ad5",
     "shopify.html": "c3ef002e6a4a44da518309ec79a0afc3713967f83f6b1698ba7e01b9958f99b5",
     "shops-ar.html": "984b88ea38593c79593a2fcc82b324d1dfc3d4fac5af76091154fb9da2a9f653",
@@ -51,6 +51,15 @@
     "support.html": "8994811cb1bc21ca73cc1750e3e7699d7f0bf22346430ffb50f1e643d90e8113",
     "terms.html": "e9a08a9bdedf9ff42df3db166e0e3f08d920a59eda582dba2eb96273a536909e",
     "woocommerce.html": "7751435a7e19d18e7a8aaf2583702c5b0c97547766ec01de52630bb09e366de8",
-    "wordmark.svg": "eafde79246c0ede199c39636dc402428a28f3c890694de13818430c02004d582"
+    "wordmark.svg": "eafde79246c0ede199c39636dc402428a28f3c890694de13818430c02004d582",
+    "live.html": "a8a3a5e69bdf42f7661cd8f25a66ea1945ee5313d19efee7fc01f565dfbebfb5",
+    "live.css": "2cc52f9a9b193d53f469ff794604ab6342820793621015605df2bcb8653ebfd7",
+    "live.js": "4e6431268792076d40d4c9342b3226328f7402fbba4e459144cdf72c6dca0ffd",
+    "live-rules.js": "c42bef0be04fd2b2197aa1f1260a2f294d1aa2086dd82882ba7d303489bb83a1",
+    "live-core.js": "21cb64a1f2efd960b67946b6cac9f7a7e9d03080eb71697e3523a8b145410846",
+    "live-draw.js": "8cb418368590bac43fd5fefd26ab28b2f8bf5a3c4cf97f31cf7b032c1db2da5f",
+    "live-player.js": "e226e5bf58d9445d6c34bc30d33cbaaa94c7d24c496666e9a078f6ac4c6a2d87",
+    "live-rooms.js": "d430ef4feed3eeb14bfb55b07dc5a60deae68438a53a530b921375dc7de9d90a",
+    "go.html": "5e2dc9759c713cf50b566b2f989b873816812974b728c875e19ed6b1cf453cbf"
   }
 }

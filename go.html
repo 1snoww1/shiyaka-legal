@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GK8GqKTdsc0bwJiNe5MKcLqPLLVHqgNZ8nJjo3VEUqY='; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://yxxryttfcwgirxhhrdjc.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Shyaka: photograph your closet, get a look a day</title>
+<meta name="description" content="A wardrobe and outfit-planning app for your iPhone. Keep your closet, build looks, plan what to wear, and find pieces from local shops that finish the look.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shyaka">
+<meta property="og:title" content="Shyaka: photograph your closet, get a look a day">
+<meta property="og:description" content="A wardrobe and outfit-planning app for your iPhone. Keep your closet, build looks, plan what to wear, and find pieces from local shops that finish the look.">
+<meta property="og:image" content="https://shyaka.art/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shyaka. Made for rewearing.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+<!-- The address in our ads: go.html?c=CODE. It adds one to that ad's count (nothing about the person) and goes on to the home page. -->
+<noscript><meta http-equiv="refresh" content="0;url=./"></noscript>
+<script>
+(function () {
+  var c = (new URLSearchParams(location.search).get('c') || '').trim(), gone = false;
+  function on() { if (!gone) { gone = true; location.replace('./'); } }
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(c)) { on(); return; }
+  setTimeout(on, 900); // never keep anyone waiting for the counting
+  fetch('https://yxxryttfcwgirxhhrdjc.supabase.co/rest/v1/rpc/campaign_hit', { method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer', headers: { apikey: 'sb_publishable_QxfKSbKCdKKRZgPyYocPJg_GW2TEl_9', 'content-type': 'application/json' }, body: JSON.stringify({ code: c }) }).then(on, on);
+})();
+</script>
+</head>
+<body>
+<main id="content"><p><a href="./">Go to the home page</a></p></main>
+</body>
+</html>
