@@ -52,6 +52,8 @@
   let round = 0, slowT = 0, partly = false;
   const keyOf = () => `${st.room}|${OL.view.days}|${OL.view.who}|${(st.room === 'people' && st.person) || ''}`;
   function top() {
+    const ph = OL.phone(); document.body.classList.toggle('p2', ph); $('#bar').hidden = !ph;
+    if (ph) { put($('#nav'), OL.phoneTop(st)); put($('#tools'), ''); put($('#bar'), OL.phoneBar(st)); return; }
     put($('#nav'), h`${ORDER.map((r) => h`<button data-room="${r}" data-f="room${r}" class="${r === st.room ? 'on' : ''}" ${r === st.room ? h`aria-current="page"` : ''}>${rooms[r].name}</button>`)}`);
     const n = $('#nav'), o = $('.on', n); if (o && n.dataset.at !== st.room) { n.dataset.at = st.room; n.scrollLeft = o.offsetLeft - n.offsetLeft - 60; }
     const l = navigator.onLine === false ? null : peek('live'); // never "now" from before the internet went
@@ -65,7 +67,8 @@
     const upd = s && OL.isN(s.onNew) && s.people ? ` ${N(Math.min(s.onNew, s.people))} of ${OL.plural(s.people, 'person has', 'people have')} it so far.` : '', about = !['ads', 'reports', 'health', 'back', 'updates'].includes(st.room);
     if (s && s.detailSince === null && about) l.push(`Taps start to appear as people get the new update. Until then you see what we already knew.${upd}`);
     else if (s && s.detailSince && about && s.detailSince > OL.lastDays(OL.view.days)[0]) l.push(`Taps and visits are counted since ${OL.day(s.detailSince)}, from people with the new update.${upd} People, pieces and looks go back further.`);
-    put($('#note'), h`${l.map((x) => h`<p class="note">${x}</p>`)}`);
+    if (OL.phone()) l.splice(0, l.length, ...l.filter((x) => typeof x !== 'string' || !/new update/.test(x))); // said in one quiet line at the end of Today
+    put($('#note'), h`${OL.phoneOffer()}${l.map((x) => h`<p class="note">${x}</p>`)}`);
   }
   function draw() {
     const r = rooms[st.room], main = $('#main'); if (!OL.getToken()) return;
@@ -75,7 +78,7 @@
   }
   const WORDS = { offline: ['You are offline', 'The numbers come back with the internet.'], network: ['We could not reach the server', 'It may be your internet. Nothing is lost.'], server: ['Something went wrong on our side', 'Nothing is lost. Try again in a minute.'] };
   async function render() {
-    if (!OL.getToken()) return; const r = rooms[st.room], need = [...OL.NEED, ...r.need(st)], mine = ++round, have = ([w, a]) => peek(w, a) !== undefined, main = $('#main');
+    if (!OL.getToken()) return; if (st.room === 'more' && !OL.phone()) st.room = 'today'; const r = rooms[st.room], need = [...OL.NEED, ...r.need(st)], mine = ++round, have = ([w, a]) => peek(w, a) !== undefined, main = $('#main');
     clearTimeout(slowT); top();
     if (need.every(have)) { if (r.fix && r.fix(st)) return render(); draw(); }
     else if (shownKey === keyOf()) slowT = setTimeout(() => { if (mine === round) draw(); }, 350); // same room, one more detail: no blink when it is quick

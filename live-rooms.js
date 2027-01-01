@@ -74,13 +74,13 @@
     }
     if (key === fix.key) OL.render();
   }
-  function fixCards() {
-    const key = `${OL.view.days}${OL.view.who}`, head = (x) => h`<div class="hd2"><h2>Fix these first</h2>${x || ''}</div>`;
+  function fixCards(n = 9) {
+    const key = `${OL.view.days}${OL.view.who}`, head = (x) => h`<div class="hd2"><h2>${n === 1 ? 'Fix this first' : 'Fix these first'}</h2>${x || ''}</div>`;
     if (fix.failed === key && fix.key !== key) return h`${head()}<section class="card soft">This part did not load. <button class="lk" data-do="refix">Try again</button></section>`;
     if (fix.key !== key) return h`${head()}<div class="fx">${[0, 1, 2].map(() => h`<div class="card fix sk"><i></i><div><i></i><i></i><i></i></div></div>`)}</div>`;
     if (!fix.list.length) return h`${head()}<section class="card soft">${since() ? `Nothing stands out ${period()}. Something shows up here as soon as at least 3 people hit the same problem.` : 'This fills by itself when taps start to come in: where people stop, tap for nothing, or leave.'}</section>`;
-    return h`${head()}<div class="fx">${fix.list.map((f) => { const w = fix.watch[key + f.k];
-      return h`<article class="card fix" data-k="${f.k}"><button class="shot" data-page="${f.s}" data-mode="${f.rule === 'dead' ? 'dead' : 'taps'}" aria-label="Open the heatmap of ${page(f.s)}">${ph(f.s, 'mini', f.rule === 'dead' ? h`<i class="mark" data-css="left:${f.x / 10}%;top:${f.y / 10}%"></i>` : '')}</button><div><p class="big">${f.big}<small>${f.sub}</small></p><h3>${f.title}</h3><p>${f.body}</p><p class="do"><b>Try this:</b> ${f.tip}</p>${f.sure ? '' : h`<p class="few">Early sign: only ${plural(f.people, 'person', 'people')} so far.</p>`}<div class="acts">${w === undefined ? h`<span class="btn light wait2">Looking for a visit…</span>` : w ? h`<button class="btn" data-visit="${w.v}" data-at="${w.at}">${ic('play', 1)}Watch it happen</button>` : ''}<button class="btn light" data-done="${f.k}" data-was="${f.was}">${ic('check')}Done</button></div></div></article>`; })}</div>`;
+    return h`${head()}<div class="fx">${fix.list.slice(0, n).map((f) => { const w = fix.watch[key + f.k];
+      return h`<article class="card fix" data-k="${f.k}"><button class="shot" data-page="${f.s}" data-mode="${f.rule === 'dead' ? 'dead' : 'taps'}" aria-label="Open the heatmap of ${page(f.s)}">${ph(f.s, 'mini', f.rule === 'dead' ? h`<i class="mark" data-css="left:${f.x / 10}%;top:${f.y / 10}%"></i>` : '')}</button><div><p class="big">${f.big}<small>${f.sub}</small></p><h3>${f.title}</h3><p>${f.body}</p><p class="do"><b>Try this:</b> ${f.tip}</p>${f.sure ? '' : h`<p class="few">Early sign: only ${plural(f.people, 'person', 'people')} so far.</p>`}<div class="acts">${w === undefined ? h`<span class="btn light wait2">Looking for a visit…</span>` : w ? h`<button class="btn" data-visit="${w.v}" data-at="${w.at}">${ic('play', 1)}Watch it happen</button>` : ''}<button class="btn light" data-done="${f.k}" data-was="${f.was}">${ic('check')}Done</button></div></div></article>`; })}</div>${fix.list.length > n ? h`<button class="btn light more" data-act="p2fix">Show ${N(fix.list.length - n)} more</button>` : ''}`;
   }
   on.refix = () => { fix.failed = ''; fix.key = ''; findFixes(); OL.render(); };
   on.done = async (b) => { b.disabled = true; try { await OL.write('done', { k: b.dataset.done, was: OL.isN(+b.dataset.was) ? +b.dataset.was : null }); OL.forget('done'); await read('done'); fix.stale = true; OL.toast('Good. We will tell you whether it helped.'); findFixes(); OL.render(); } catch { b.disabled = false; OL.toast('That was not saved. Try again.'); } };
@@ -115,6 +115,8 @@
   const fresh = () => { const at = look(); return at && at > Date.now() - OL.view.days * 864e5 ? { at, ...OL.newVisits(peek('visits') || [], at) } : null; };
   const sinceLook = () => { const f = fresh(); if (!f || !f.list.length) return ''; const n = f.list.length; return h`<button class="card newv" data-act="newvisits"><span><b>Since you last looked</b><small>${ago(f.at)}</small></span><span class="nv">${n >= 60 ? '60 or more visits' : plural(n, 'visit', 'visits')} by ${plural(f.people, 'person', 'people')}${f.bad ? h`, <i class="red"></i>${N(f.bad)} ran into trouble` : ''}</span><em>Watch</em></button>`; };
   on.newvisits = () => { const f = fresh(); if (f && f.list.length) OL.go('replay', { vf: 'new', visit: f.list[0].v }); };
+  const mapParts = (st) => ({ days: dayBar(st), side: st.day && !peek('map', mapArgs(st)) ? undefined : side(st),
+    key: !peek('map') ? '' : mapOpt.empty ? h`<p class="lgd">${soon() ? 'People start walking here with the first visits.' : `Nobody opened a page ${period()}.`}</p>` : h`<p class="lgd"><i class="d"></i>people moving on<i class="d r"></i>people leaving<span>From recorded visits. One dot is ${mapOpt.per > 1 ? `about ${N(mapOpt.per)} moves` : 'one move'}</span></p>` });
   rooms.today = {
     name: 'Today',
     need: (st) => [['today', { days: 7 }, 2e4], ['today', {}, 2e4], ['map', {}, 6e4], ['live', {}, 1e4], ['visits', {}, 6e4], ['done', {}, 3e5], ['page', { s: st.sel || '/' }, 6e4], ...(st.day ? [['map', { day: st.day }, 6e4]] : [])],
@@ -129,8 +131,7 @@
       return { shell: h`<div data-r="head"></div><div data-r="newv"></div><div class="mapw"><section class="mapc" aria-label="The map of your app"><div data-r="days"></div><div id="map" data-keep="map"></div><div data-r="key"></div></section><aside id="side" data-r="side" aria-label="The page you picked"></aside></div><div data-r="fixes"></div><div class="two"><section class="card" data-r="chart"></section><section class="card live" data-r="live" aria-live="off"></section></div><div data-r="nums"></div><div data-r="fixed"></div>`,
         parts: {
           head: h`<div class="mhd"><div>${head}${was}</div><div class="keys">${KEYS.map(([k, n]) => h`<span><b>${N((t[k] || {}).now)}</b> <i>${(t[k] || {}).now === 1 ? ONE[k] : n}</i> ${change(t, k, one)}</span>`)}${few ? h`<small class="kn">Small numbers: one busy person can move them.</small>` : ''}</div></div>`,
-          newv: sinceLook(), days: dayBar(st), side: st.day && !peek('map', mapArgs(st)) ? undefined : side(st), fixes: fixCards(),
-          key: !peek('map') ? '' : mapOpt.empty ? h`<p class="lgd">${soon() ? 'People start walking here with the first visits.' : `Nobody opened a page ${period()}.`}</p>` : h`<p class="lgd"><i class="d"></i>people moving on<i class="d r"></i>people leaving<span>From recorded visits. One dot is ${mapOpt.per > 1 ? `about ${N(mapOpt.per)} moves` : 'one move'}</span></p>`,
+          newv: sinceLook(), ...mapParts(st), fixes: fixCards(),
           chart: h`<div class="hd"><h3>People each day</h3><p class="lg"><span><i class="a"></i>${words[0][0].toUpperCase() + words[0].slice(1)}</span><span><i class="b"></i>${words[1][0].toUpperCase() + words[1].slice(1)}</span></p></div>${rows.length ? h`<div class="chart" tabindex="0" ${slot('ppl', [rows, innerWidth], (e) => OL.people(e, rows, words))}></div><details class="tab"><summary>Show the numbers</summary><div class="tw"><table><thead><tr><th>Day</th><th>People</th><th>Before</th></tr></thead><tbody>${[...rows].reverse().map((r) => h`<tr><th>${day(r.d, 1)}</th><td>${N(r.people)}</td><td>${N(r.before)}</td></tr>`)}</tbody></table></div></details>` : h`<p class="quiet">No days to show yet.</p>`}`,
           live: livePart(),
           nums: h`<h2>All the numbers</h2><div class="tl five">${ALL.map(([k, n, f]) => { const x = t[k] || {}; return h`<section class="card tile"><p>${n}</p><b class="num">${(f || N)(x.now)}</b><span class="sub">${k === 'secs' ? (OL.isN(x.before) ? h`<small class="was">${one ? '' : 'was '}${time(x.before)}${one ? ' yesterday' : ''}</small>` : '') : change(t, k, one)}${soon() && !OL.isN(x.now) ? h`<small class="was">starts with the new update</small>` : ''}</span>${one ? '' : spark(x.days)}</section>`; })}</div>`,
@@ -146,6 +147,7 @@
   // ===================================================================================================================== Replay
   const story = (v) => (v.trouble ? 'Ran into trouble' : v.angry ? 'Tapped again and again' : v.dead >= 3 ? `${N(v.dead)} taps for nothing` : typeof v.end === 'string' && v.end ? `Left from ${page(v.end)}` : 'One visit');
   const visitRow = (v, cur, who) => h`<button class="pick${v.v === cur ? ' on' : ''}" data-visit="${v.v}" data-f="v${v.v}">${who ? face(v.u) : ''}<span><b>${story(v)}</b><small>${who ? `${user(v.u)} · ` : ''}${ago(v.at)} · ${time(v.secs)}</small><small>${plural(v.pages, 'page', 'pages')}, ${plural(v.taps, 'tap', 'taps')}</small></span>${v.trouble || v.angry ? h`<i class="red" title="Trouble"></i>` : ''}</button>`;
+  OL.bits = { visitRow, mapParts, fixes: (n) => (fix.list && fix.list.length ? fixCards(n) : '') }; // for the phone page
   rooms.replay = {
     name: 'Replay',
     need: (st) => [['visits', {}, 6e4], ...(st.visit ? [['visit', { v: st.visit }, 36e5]] : [])],
