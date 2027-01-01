@@ -54,12 +54,12 @@
     catch (e) { if (OL.getToken()) start(); else lock(e.kind === 'offline' || e.kind === 'network' ? 'There was no internet. Open it from the app again.' : 'That link is too old or was already used. Open it from the app again.'); }
     return true;
   }
-  OL.onLocked = () => { OL.setToken(null); drop(); const a = $('#ask'); if (a.open) a.close(); lock('This was locked. Sign in again to go on.'); };
+  OL.onLocked = () => { OL.setToken(null); OL.forgetTalk(); drop(); const a = $('#ask'); if (a.open) a.close(); lock('This was locked. Sign in again to go on.'); };
   on.lock = async () => { if (!(await OL.ask('Lock this page?', h`<p>To open it again you sign in with Google, or use a code from the app.</p>`, 'Lock it', 'Cancel'))) return; await OL.write('sign_out').catch(() => {}); if (OL.getToken()) { OL.setToken(null); drop(); lock('Locked.'); } };
 
   // ---------------------------------------------------------------------------------------------------------------- drawing a room
   let round = 0, slowT = 0, partly = false;
-  const keyOf = () => `${st.room}|${OL.view.days}|${OL.view.who}|${(st.room === 'people' && st.person) || ''}${(st.room === 'answer' && st.q) || ''}`;
+  const keyOf = () => `${st.room}|${OL.view.days}|${OL.view.who}|${(st.room === 'people' && st.person) || ''}`;
   function top() {
     const ph = OL.phone(); document.body.classList.toggle('p2', ph); $('#bar').hidden = !ph;
     if (ph) { put($('#nav'), OL.phoneTop(st)); put($('#tools'), ''); put($('#bar'), OL.phoneBar(st)); return; }
@@ -76,7 +76,7 @@
     const upd = s && OL.isN(s.onNew) && s.people ? ` ${N(Math.min(s.onNew, s.people))} of ${OL.plural(s.people, 'person has', 'people have')} it so far.` : '', about = !['ads', 'reports', 'health', 'back', 'updates'].includes(st.room);
     if (s && s.detailSince === null && about) l.push(`Taps start to appear as people get the new update. Until then you see what we already knew.${upd}`);
     else if (s && s.detailSince && about && s.detailSince > OL.lastDays(OL.view.days)[0]) l.push(`Taps and visits are counted since ${OL.day(s.detailSince)}, from people with the new update.${upd} People, pieces and looks go back further.`);
-    if (OL.phone()) l.splice(0, l.length, ...l.filter((x) => typeof x !== 'string' || !/new update/.test(x))); // said in one quiet line at the end of Today
+    if (OL.phone()) l.splice(0, l.length, ...l.filter((x) => typeof x !== 'string' || !/new update/.test(x))); // one thing at a time
     put($('#note'), h`${OL.phoneOffer()}${l.map((x) => h`<p class="note">${x}</p>`)}`);
   }
   function draw() {
@@ -87,7 +87,7 @@
   }
   const WORDS = { offline: ['You are offline', 'The numbers come back with the internet.'], network: ['We could not reach the server', 'It may be your internet. Nothing is lost.'], server: ['Something went wrong on our side', 'Nothing is lost. Try again in a minute.'] };
   async function render() {
-    if (!OL.getToken()) return; if ((st.room === 'more' || st.room === 'answer') && !OL.phone()) st.room = 'today'; const r = rooms[st.room], need = [...OL.NEED, ...r.need(st)], mine = ++round, have = ([w, a]) => peek(w, a) !== undefined, main = $('#main');
+    if (!OL.getToken()) return; if ((st.room === 'more' || st.room === 'ask') && !OL.phone()) st.room = 'today'; const r = rooms[st.room], need = [...OL.NEED, ...r.need(st)], mine = ++round, have = ([w, a]) => peek(w, a) !== undefined, main = $('#main');
     clearTimeout(slowT); top();
     if (need.every(have)) { if (r.fix && r.fix(st)) return render(); draw(); }
     else if (shownKey === keyOf()) slowT = setTimeout(() => { if (mine === round) draw(); }, 350); // same room, one more detail: no blink when it is quick
@@ -104,7 +104,7 @@
   on.again = () => { partly = false; render(); };
 
   // ------------------------------------------------------------------------------------------------------------- moving around
-  const snap = () => ({ room: st.room, page: st.page, mode: st.mode, spot: st.spot, person: st.person, visit: st.visit, sel: st.sel, note: st.note, q: st.q });
+  const snap = () => ({ room: st.room, page: st.page, mode: st.mode, spot: st.spot, person: st.person, visit: st.visit, sel: st.sel, note: st.note, sl: st.sl });
   OL.go = (room, more = {}) => {
     const y = scrollY, stay = room === st.room && (room === 'pages' || room === 'replay'); history.replaceState({ ...snap(), y }, ''); st.playing = false; if (room !== 'replay') OL.player.stop();
     Object.assign(st, { room, spot: null, dead: null }, more); history.pushState(snap(), '', `#${room}`); if (!stay) scrollTo(0, 0); return render();

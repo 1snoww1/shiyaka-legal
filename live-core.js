@@ -40,13 +40,13 @@
   // ------------------------------------------------------------------------------------------------------------------- the server
   class Trouble extends Error { constructor(kind, msg) { super(msg || kind); this.kind = kind; } }
   async function rpc(name, body, who) { return send(`rest/v1/rpc/${name}`, body, who); }
-  async function send(path, body, who) {
-    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 25000);
+  async function send(path, body, who, most = 25000) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), most);
     let r, j = null;
     try { r = await fetch(`${API}/${path}`, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json', ...(who ? { authorization: `Bearer ${who}` } : {}) }, body: JSON.stringify(body || {}), signal: stop.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); const t = await r.text(); j = t ? JSON.parse(t) : null; }
     catch (e) { throw new Trouble(navigator.onLine === false ? 'offline' : r ? 'server' : 'network'); }
     finally { clearTimeout(timer); }
-    if (!r.ok) { const t = new Trouble(j && j.code === '42501' && /locked/i.test(j.message || '') ? 'locked' : 'server', j && j.message); t.code = j && j.code; throw t; }
+    if (!r.ok) { const t = new Trouble(j && j.code === '42501' && (r.status === 401 && !j.message || /locked/i.test(j.message || '')) ? 'locked' : 'server', j && j.message); t.code = j && j.code; throw t; }
     return j;
   }
   // Signing in with Google, in this browser alone (the owner, 1 January 2027: "why can't I open it from a browser by itself"). The browser proves with a secret
@@ -111,5 +111,5 @@
   }
   async function copy(text) { try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); try { document.execCommand('copy'); } finally { t.remove(); } } }
 
-  Object.assign(OL, { $, $$, h, Html, esc, slot, put, hydrate, rpc, google, back, read, peek, failed, forget, write, setToken, getToken: () => token, setPref, prefs, view, page, control, toast, ask, copy, Trouble, local, still: () => matchMedia('(prefers-reduced-motion:reduce)').matches });
+  Object.assign(OL, { $, $$, h, Html, esc, slot, put, hydrate, rpc, send, google, back, read, peek, failed, forget, write, setToken, getToken: () => token, setPref, prefs, view, page, control, toast, ask, copy, Trouble, local, still: () => matchMedia('(prefers-reduced-motion:reduce)').matches });
 })();
