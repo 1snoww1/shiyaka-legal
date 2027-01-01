@@ -8,14 +8,12 @@
 
   // ------------------------------------------------------------------------------------------------------------------- locked
   const WAIT = 'outflick-live-code'; let asking = 0, knock = null, shownKey = '';
-  const phone = () => matchMedia('(pointer:coarse)').matches && innerWidth < 760;
   const lockView = (o) => put($('#lock'), h`<div class="lk1"><span class="walk" aria-hidden="true"><i></i><i></i><i></i></span><h1>${o.title}</h1>${o.code ? h`<p class="code" role="img" aria-label="The code is ${[...o.code].join(' ')}">${[...o.code].map((c) => h`<b>${c}</b>`)}</p>` : ''}<p class="how">${o.how}</p>${o.small ? h`<p class="quiet" role="status">${o.small}</p>` : ''}${o.btn || ''}</div>`);
   const way = (last) => h`<span>In the app on your phone</span><span class="crumbs"><b>Menu</b>${ic('next')}<b>Owner dashboard</b>${ic('next')}<b>${last}</b></span>`;
   const only = (id) => { for (const x of ['lock', 'app']) $(`#${x}`).hidden = x !== id; document.body.classList.toggle('locked', id === 'lock'); };
   function lock(why) {
     clearTimeout(asking); OL.player.stop(); only('lock'); put($('#main'), ''); put($('#nav'), ''); put($('#tools'), ''); shownKey = '';
-    if (phone()) return lockView({ title: 'Open it from the app', how: way('Open my analytics'), small: why, btn: h`<button class="btn light" data-act="usecode">Show a code instead</button>` });
-    code(why);
+    lockView({ title: 'Your numbers', how: 'Use the Google account you use in the app.', small: why, btn: h`<button class="btn goog" data-act="google">Continue with Google</button><button class="btn light" data-act="usecode">Use a code instead</button>` });
   }
   async function code(why) {
     clearTimeout(asking); lockView({ title: 'One moment', how: 'Getting a code for this computer.' });
@@ -36,7 +34,18 @@
   }
   const drop = () => { knock = null; try { sessionStorage.removeItem(WAIT); } catch { /* fine */ } };
   on.usecode = () => code();
+  on.google = async (b) => { b.disabled = true; try { await OL.google(); } catch { b.disabled = false; OL.toast('That did not work. Try again.'); } };
   function enter(token) { OL.setToken(token); clearTimeout(asking); start(); }
+  /** ?code= or ?error=: back from Google. Taken out of the address at once. */
+  async function fromGoogle() {
+    const q = new URLSearchParams(location.search), code = q.get('code'), err = q.get('error') || new URLSearchParams(location.hash.slice(1)).get('error'); if (!code && !err) return false;
+    history.replaceState(null, '', location.pathname); only('lock');
+    if (!code) { if (OL.getToken()) start(); else lock('Nothing was opened. Try again when you are ready.'); return true; }
+    lockView({ title: 'Opening', how: 'One moment.' });
+    try { const r = await OL.rpc('analytics_enter', { ticket: await OL.back(code) }); if (!r || !r.token) throw new OL.Trouble('server'); enter(r.token); }
+    catch (e) { if (OL.getToken()) start(); else lock(e.kind === 'owner' ? 'That account can not open this page. Choose the Google account you use in the app.' : e.kind === 'offline' || e.kind === 'network' ? 'There was no internet. Try again.' : 'That did not work. Try again.'); }
+    return true;
+  }
   /** #t=<ticket>: taken out of the address before anything else happens, then swapped for a token. */
   async function ticket() {
     if (!/^#t=/.test(location.hash)) return false; const t = location.hash.slice(3); history.replaceState(null, '', location.pathname + location.search);
@@ -45,8 +54,8 @@
     catch (e) { if (OL.getToken()) start(); else lock(e.kind === 'offline' || e.kind === 'network' ? 'There was no internet. Open it from the app again.' : 'That link is too old or was already used. Open it from the app again.'); }
     return true;
   }
-  OL.onLocked = () => { OL.setToken(null); drop(); const a = $('#ask'); if (a.open) a.close(); lock('This was locked. Connect it again to go on.'); };
-  on.lock = async () => { if (!(await OL.ask('Lock this computer?', h`<p>To open it again you need your phone.</p>`, 'Lock it', 'Cancel'))) return; await OL.write('sign_out').catch(() => {}); if (OL.getToken()) { OL.setToken(null); drop(); lock('Locked.'); } };
+  OL.onLocked = () => { OL.setToken(null); drop(); const a = $('#ask'); if (a.open) a.close(); lock('This was locked. Sign in again to go on.'); };
+  on.lock = async () => { if (!(await OL.ask('Lock this page?', h`<p>To open it again you sign in with Google, or use a code from the app.</p>`, 'Lock it', 'Cancel'))) return; await OL.write('sign_out').catch(() => {}); if (OL.getToken()) { OL.setToken(null); drop(); lock('Locked.'); } };
 
   // ---------------------------------------------------------------------------------------------------------------- drawing a room
   let round = 0, slowT = 0, partly = false;
@@ -141,5 +150,5 @@
     only('app'); const r = location.hash.slice(1); if (rooms[r]) st.room = r;
     history.replaceState(snap(), '', `${location.pathname}${location.search}#${st.room}`); clearInterval(beat); beat = setInterval(fresh, 20000); render(); fresh();
   }
-  ticket().then((done) => { if (!done) { if (OL.getToken()) start(); else lock(); } });
+  fromGoogle().then((g) => g || ticket()).then((done) => { if (!done) { if (OL.getToken()) start(); else lock(); } });
 })();

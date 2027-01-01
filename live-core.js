@@ -39,14 +39,30 @@
 
   // ------------------------------------------------------------------------------------------------------------------- the server
   class Trouble extends Error { constructor(kind, msg) { super(msg || kind); this.kind = kind; } }
-  async function rpc(name, body) {
+  async function rpc(name, body, who) { return send(`rest/v1/rpc/${name}`, body, who); }
+  async function send(path, body, who) {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 25000);
     let r, j = null;
-    try { r = await fetch(`${API}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(body || {}), signal: stop.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); const t = await r.text(); j = t ? JSON.parse(t) : null; }
+    try { r = await fetch(`${API}/${path}`, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json', ...(who ? { authorization: `Bearer ${who}` } : {}) }, body: JSON.stringify(body || {}), signal: stop.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); const t = await r.text(); j = t ? JSON.parse(t) : null; }
     catch (e) { throw new Trouble(navigator.onLine === false ? 'offline' : r ? 'server' : 'network'); }
     finally { clearTimeout(timer); }
-    if (!r.ok) throw new Trouble(j && j.code === '42501' && /locked/i.test(j.message || '') ? 'locked' : 'server', j && j.message);
+    if (!r.ok) { const t = new Trouble(j && j.code === '42501' && /locked/i.test(j.message || '') ? 'locked' : 'server', j && j.message); t.code = j && j.code; throw t; }
     return j;
+  }
+  // Signing in with Google, in this browser alone (the owner, 1 January 2027: "why can't I open it from a browser by itself"). The browser proves with a secret
+  // it keeps for this one trip (PKCE) that the answer is for it. The account is used once, to ask for a ticket (the server gives one to app owners only),
+  // and is signed out again at once: what stays in the browser is the same page-only key as before, which can read these numbers and nothing else.
+  const TRIP = 'outflick-live-trip', b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  async function google() {
+    const v = b64(crypto.getRandomValues(new Uint8Array(48))), c = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+    sessionStorage.setItem(TRIP, v);
+    location.assign(`${API}/auth/v1/authorize?${new URLSearchParams({ provider: 'google', redirect_to: location.origin + location.pathname, code_challenge: c, code_challenge_method: 's256', prompt: 'select_account' })}`);
+  }
+  /** Back from Google with a code: → the ticket that opens the page. Throws 'owner' when it is another account. */
+  async function back(code) {
+    const v = sessionStorage.getItem(TRIP); sessionStorage.removeItem(TRIP); if (!v) throw new Trouble('server');
+    const s = await send('auth/v1/token?grant_type=pkce', { auth_code: code, code_verifier: v }), who = s && s.access_token; if (!who) throw new Trouble('server');
+    try { return await rpc('analytics_ticket', {}, who); } catch (e) { throw e.code === '42501' ? new Trouble('owner') : e; } finally { send('auth/v1/logout?scope=local', {}, who).catch(() => {}); }
   }
   const SAVE = 'outflick-live', store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* private window: lasts until the tab closes */ } } };
   let token = store.get(SAVE); const prefs = (() => { try { return JSON.parse(store.get(SAVE + '-view')) || {}; } catch { return {}; } })();
@@ -95,5 +111,5 @@
   }
   async function copy(text) { try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); try { document.execCommand('copy'); } finally { t.remove(); } } }
 
-  Object.assign(OL, { $, $$, h, Html, esc, slot, put, hydrate, rpc, read, peek, failed, forget, write, setToken, getToken: () => token, setPref, prefs, view, page, control, toast, ask, copy, Trouble, local, still: () => matchMedia('(prefers-reduced-motion:reduce)').matches });
+  Object.assign(OL, { $, $$, h, Html, esc, slot, put, hydrate, rpc, google, back, read, peek, failed, forget, write, setToken, getToken: () => token, setPref, prefs, view, page, control, toast, ask, copy, Trouble, local, still: () => matchMedia('(prefers-reduced-motion:reduce)').matches });
 })();
