@@ -78,18 +78,32 @@
   P.need = (st) => (!OL.phone() ? old.pn(st) : st.person ? [['person', { user: st.person, ...WEEK }, 6e4]] : [['people', WEEK, 6e4], ['today', WEEK, 6e4]]); P.view = (st) => (!OL.phone() ? old.pv(st) : st.person ? person(st) : everyone(st));
 
   // ===================================================================================================================== ask
-  // Usernames become "Person 3" here, before anything leaves this phone, and turn back into names here. The talk stays in this tab's memory only.
-  const who = new Map(), talk = []; let busy = false, draft = '', shown = -1;
-  const num = (id, u) => { if (!who.has(id)) who.set(id, { n: who.size + 1, u }); return who.get(id).n; };
-  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const hide = (t) => [...who.values()].filter((x) => x.u && x.u.length > 2).sort((a, b) => b.u.length - a.u.length).reduce((s, x) => s.replace(new RegExp(`@${esc(x.u)}(?![\\w.])|(?<![\\w.@])${esc(x.u)}(?![\\w.])`, 'gi'), `Person ${x.n}`), t);
-  const showNames = (t) => t.replace(/Person (\d+)/g, (m, n) => { const x = [...who.values()].find((y) => y.n === +n); return x ? (x.u ? `@${x.u}` : 'someone without a name') : m; });
+  // Everybody is promised that what they tap is shared with no other company. So only totals leave this page for the assistant, and every question about
+  // a person (a username in it, or "who ...") is answered right here by about(). Those answers never go along with the next question. The talk stays in this tab's memory.
+  const talk = []; let busy = false, draft = '', shown = -1;
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), called = (p) => (p.u ? `@${p.u}` : 'someone without a name');
+  const list = (l) => { const a = l.slice(0, 3).map(called), m = l.length - a.length; if (m) a.push(`${N(m)} more`); return a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0]; };
+  const asked = (q, p) => p.u && [p.u, p.u.split(/[._\d]/)[0]].some((u, i) => u.length > (i ? 3 : 2) && new RegExp(`(?<![\\p{L}\\d_.])@?${esc(u)}(?![\\p{L}\\d_])`, 'iu').test(q));
+  const about = OL.about = (q, rows) => {
+    const seen = (p) => (p.last ? `${OL.ago(p.last) === 'now' ? 'here a moment ago' : `last here ${OL.ago(p.last)}`}${p.page ? `, on ${page(p.page)}` : ''}` : 'not seen yet'), next = ['Who should I bring back?', 'Who came back most?'], say = (a, todo = null, n = next) => ({ a, todo, next: n.filter((x) => x.toLowerCase() !== q.toLowerCase()) });
+    const named = rows.filter((p) => asked(q, p)).slice(0, 3); if (named.length) return say(named.map((p) => `${called(p)} ${week(p) ? `opened the app on ${plural(week(p), 'day', 'days')} this week` : 'did not open the app this week'}, ${seen(p)}. ${[[p.pieces, 'piece in the closet', 'pieces in the closet'], [p.worn, 'look worn', 'looks worn'], [p.buys, 'Buy tap', 'Buy taps']].filter(([x]) => OL.isN(x)).map(([x, a, b]) => plural(x, a, b)).join(', ')}.`).join(' ') + (/\bwhy\b/i.test(q) ? ' Why is not something I can see.' : ''), /\bwhy\b/i.test(q) ? `Ask ${called(named[0])} in a short message. Their last visits are in People.` : null);
+    if (!/^\s*(so |and |ok |but )?(who|whom|which (people|person|one of them))\b/i.test(q)) return null;
+    const on7 = rows.filter(week).sort((a, b) => week(b) - week(a)), away = rows.filter((p) => !week(p)).sort((a, b) => (b.pieces || 0) - (a.pieces || 0) || (OL.when(b.last) || 0) - (OL.when(a.last) || 0)), some = (l, yes, no, todo) => (l.length ? say(`${list(l)} ${yes}.`, todo) : say(no));
+    if (/only once|one time|just once/i.test(q)) return some(on7.filter((p) => week(p) === 1), 'opened the app on only one day this week', 'Nobody came only once this week.');
+    if (/came back|come back|comes back|most|favou?rite|best/i.test(q) && !/should/i.test(q)) return some(on7.filter((p) => week(p) > 1), 'came back this week, the one with the most days first', 'Nobody came back on a second day this week.');
+    if (/bring|invite|back|away|left|leave|stopp?|miss|gone|lost|disappear|didn.?t|did not/i.test(q)) { const p = away[0]; return p ? say(`${called(p)} first. They have ${plural(p.pieces || 0, 'piece', 'pieces')} in the closet, but did not open the app this week (${seen(p)}).${away.length > 1 ? ` After that: ${list(away.slice(1))}.` : ''}`, `Send ${called(p)} a short personal message and ask what would bring them back.`, ['Who came only once?', 'How do I get new people in?']) : say('Nobody is missing. Everybody opened the app this week.'); }
+    if (/buy|bought|shop/i.test(q)) return some(rows.filter((p) => p.buys).sort((a, b) => b.buys - a.buys), 'tapped Buy', 'Nobody tapped Buy.');
+    if (/wor[en]|wear|look/i.test(q)) return some(rows.filter((p) => p.worn).sort((a, b) => b.worn - a.worn), 'wore a look', 'Nobody wore a look.');
+    if (/add|cloth|piece|closet/i.test(q)) return some(rows.filter((p) => p.pieces).sort((a, b) => b.pieces - a.pieces), 'have clothes in the closet, the fullest first', 'Nobody has clothes in the closet yet.');
+    if (/new|join/i.test(q)) return some(rows.filter(fresh), 'joined this week', 'Nobody new joined this week.', null);
+    return some(on7, 'opened the app this week, the one with the most days first', 'Nobody opened the app this week.');
+  };
   /** The numbers, in words, without anybody's name. Names of shops and their products are public; names of people's own pieces are never here. */
   OL.facts = async () => {
     const get = (w, a) => OL.read(w, a, 6e4).catch(() => null), [t, p, m, b, k, r, a, u, e, s] = await Promise.all([get('today', WEEK), get('people', WEEK), get('map', WEEK), get('buttons', WEEK), get('back', WEEK), get('market', WEEK), get('ads', WEEK), get('updates', {}), get('health', WEEK), get('state', {}), get('names', {}), get('pages', {})]);
     const d = (x) => (x ? OL.day(OL.cairo(OL.when(x)), 1) : null), M = { people: 'peopleWhoOpenedIt', back2: 'peopleWhoCameBackOn2OrMoreDays', newPeople: 'newPeople', piecesAdded: 'clothesAdded', looksWorn: 'looksWorn', buyTaps: 'buyTaps', messages: 'messagesSent', listings: 'ownPiecesPutForSale', visits: 'visits', secs: 'usualSecondsPerVisit' }, out = { today: OL.day(OL.cairo(Date.now()), 1), period: 'the last 7 days, today included, next to the 7 days before' };
     if (t) { out.week = {}; for (const x in M) if (t[x]) out.week[M[x]] = { thisWeek: t[x].now, weekBefore: t[x].before, ...(x !== 'back2' && x !== 'secs' ? { eachDay: t[x].days } : {}) }; out.week.eachDayEndsToday = OL.lastDays(7).map((x) => OL.weekday(x)); out.differentPeopleThisWeek = { addedClothes: (t.who || {}).piecesAdded || 0, woreALook: (t.who || {}).looksWorn || 0, tappedBuy: (t.who || {}).buyTaps || 0 }; }
-    if (p) { const line = (x) => ({ who: `Person ${num(x.user, x.u)}`, joined: d(x.joined), daysOpenedThisWeek: week(x), daysOpenedWeekBefore: (x.days || []).slice(0, -7).reduce((c, y) => c + (y ? 1 : 0), 0), lastHere: d(x.last), lastScreen: x.page ? page(x.page) : null, clothesInCloset: x.pieces, looksWorn: x.worn, buyTaps: x.buys, visits: x.visits, problems: x.trouble, ...(x.heard ? { heardFrom: x.heard } : {}) }), l = p.slice().sort((x, y) => week(y) - week(x) || (OL.when(y.last) || 0) - (OL.when(x.last) || 0)).slice(0, 80).map(line); out.peopleWhoOpenedThisWeek = l.filter((x) => x.daysOpenedThisWeek); out.didNotOpenThisWeek = l.filter((x) => !x.daysOpenedThisWeek); }
+    if (p) { const gone = p.filter((x) => !week(x)); out.peopleAway = { didNotOpenThisWeek: gone.length, ofThemOpenedItTheWeekBefore: gone.filter((x) => (x.days || []).slice(0, -7).some(Boolean)).length, ofThemWithClothesInTheCloset: gone.filter((x) => x.pieces).length }; }
     if (s) out.detail = { screensAndTapsAreCountedSince: d(s.detailSince), peopleWithTheNewestAppWhoseTapsAreCounted: s.onNew, everybodyWithAnAccount: s.people };
     if (m && m.pages) { out.screens = m.pages.slice(0, 25).map((x) => ({ screen: page(x.s), people: x.people, opened: x.views, usualSeconds: x.secs, visitsThatEndedHere: x.left })); out.fromScreenToScreen = (m.edges || []).slice(0, 20).map((x) => `${page(x.a)} to ${page(x.b)}: ${x.n} times, ${x.people} people`); }
     if (b) { out.buttonsTapped = b.slice(0, 40).map((x) => `${control(x.c)} (on ${x.s ? page(x.s) : 'several screens'}): ${x.taps} taps by ${x.people} people`); const names = peek('names') || {}, hit = new Set(b.map((x) => x.c)), open = new Set(((m || {}).pages || []).slice(0, 12).map((x) => x.s)); out.buttonsNobodyTappedOnOpenedScreens = Object.keys(names).filter((c) => names[c].s && open.has(names[c].s) && !hit.has(c) && OL.REAL.has(names[c].k)).slice(0, 40).map((c) => `${control(c)} (on ${page(names[c].s)})`); }
@@ -98,12 +112,16 @@
     if (a) out.adsAndLinks = { links: (a.links || []).slice(0, 20), whereNewPeopleHeardAboutIt: a.heard };
     if (u) out.updates = u.slice(0, 4).map((x) => ({ what: x.words, firstSeen: x.first, people: x.people, visits: x.visits, usualSeconds: x.secs, errorsPer100Visits: x.errors }));
     if (e) out.health = { addingClothes: e.adds && { opened: e.adds.opened, finished: e.adds.done }, signingIn: e.signIn && { tried: e.signIn.tried, finished: e.signIn.done }, errors: (e.errors || []).map((x) => ({ kind: OL.trouble(x.k), times: x.now })), slowScreens: (e.slow || []).slice(0, 5).map((x) => ({ screen: page(x.s), usualMsToOpen: x.lag })) };
-    return JSON.stringify(out); // no username is ever put in; the question itself goes through hide()
+    return JSON.stringify(out); // totals only: no line about one person, ever (tests/site-live.test.ts)
   };
   const SORRY = { month: 'You used this month\'s $5 for questions. It starts again on the 1st.', day: 'That was a lot of questions for one day. Try again tomorrow.', off: 'The assistant is switched off right now.', offline: 'You are offline. Ask again when the internet is back.' };
   async function send(q) {
     q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 400); if (!q) return; if (busy) { if (OL.st.room !== 'ask') OL.go('ask'); return; } busy = true; draft = ''; const me = { q }; talk.push(me); if (OL.st.room !== 'ask') OL.go('ask'); else OL.render();
-    try { const facts = await OL.facts(), past = talk.filter((x) => x.a).slice(-4).map((x) => ({ q: hide(x.q), a: hide(x.a) })), r = await OL.send('functions/v1/numbers', { token: OL.getToken(), question: hide(q), facts, past }, null, 6e4); me.a = showNames(r.answer); me.todo = r.todo && showNames(r.todo); me.next = (r.next || []).map(showNames); }
+    try {
+      const own = about(q, await OL.read('people', WEEK, 6e4)); // without the list of people a name in the question could not be seen, so then nothing is sent
+      if (own) Object.assign(me, own, { own: true });
+      else { const facts = await OL.facts(), past = talk.filter((x) => x.a && !x.own).slice(-4).map((x) => ({ q: x.q, a: x.a })), r = await OL.send('functions/v1/numbers', { token: OL.getToken(), question: q, facts, past }, null, 6e4); me.a = r.answer; me.todo = r.todo; me.next = r.next || []; }
+    }
     catch (e) { if (e.kind === 'locked') { talk.length = 0; busy = false; return OL.onLocked && OL.onLocked(); } me.bad = SORRY[e.code] || SORRY[e.kind] || 'No answer came. Nothing is lost.'; me.again = !['month', 'day', 'off'].includes(e.code); }
     busy = false; if (OL.st.room === 'ask') OL.render();
   }
@@ -117,5 +135,5 @@
   document.addEventListener('input', (e) => { if (e.target.id === 'askin') draft = e.target.value; });
   document.addEventListener('submit', (e) => { if (e.target.id !== 'askform') return; e.preventDefault(); const i = $('#askin'), q = i.value; if (busy || !q.trim()) return; i.value = ''; i.blur(); send(q); });
   for (const w of ['focusin', 'focusout']) document.addEventListener(w, (e) => { if (e.target.id === 'askin') document.body.classList.toggle('typing', w === 'focusin'); });
-  OL.forgetTalk = () => { talk.length = 0; who.clear(); draft = ''; shown = -1; };
+  OL.forgetTalk = () => { talk.length = 0; draft = ''; shown = -1; };
 })();
